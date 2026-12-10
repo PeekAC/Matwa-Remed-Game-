@@ -1,0 +1,2492 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tactics &amp; Odds: Football Manager Edition</title>
+<meta name="description" content="Game edukasi matematika bergaya broadcast football manager dalam bahasa Indonesia. Kelola Garuda Muda FC dan kuasai kaidah pencacahan untuk menghindari degradasi.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#070b09;
+  --bg-deep:#0a0f0c;
+  --panel:#111915;
+  --panel2:#18231d;
+  --panel-glass:rgba(17,25,21,0.88);
+  --line:#24342b;
+  --line-bright:#355243;
+  --tx:#f2f7f4;
+  --mut:#8da397;
+  --g:#2ee66b;
+  --g-dim:rgba(46,230,107,0.14);
+  --gd:#124b29;
+  --r:#ff5a5f;
+  --r-dim:rgba(255,90,95,0.15);
+  --y:#ffd24a;
+  --y-dim:rgba(255,210,74,0.14);
+  --sky:#38bdf8;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{height:100%;scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100%;
+  background:
+    radial-gradient(900px 480px at 50% -8%,rgba(46,230,107,0.15),transparent 65%),
+    radial-gradient(650px 380px at 92% 92%,rgba(255,210,74,0.08),transparent 60%),
+    linear-gradient(180deg,var(--bg-deep) 0%,var(--bg) 100%);
+  color:var(--tx);
+  font-family:var(--sans);
+  line-height:1.52;
+  padding-bottom:env(safe-area-inset-bottom,16px);
+}
+body:before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background-size:36px 36px;
+  background-image:
+    linear-gradient(to right,rgba(46,230,107,0.03) 1px,transparent 1px),
+    linear-gradient(to bottom,rgba(46,230,107,0.03) 1px,transparent 1px);
+  z-index:0;
+}
+
+/* TOP PERSISTENT BROADCAST HEADER */
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:40;
+  background:rgba(7,11,9,0.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+  padding:8px 16px;
+}
+.topbar-in{
+  max-width:1060px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.brand-txt strong{
+  display:block;
+  font-size:.9rem;
+  letter-spacing:.08em;
+  color:var(--tx);
+  line-height:1.1;
+}
+.brand-txt span{
+  display:block;
+  font-family:var(--mono);
+  font-size:.66rem;
+  color:var(--g);
+  letter-spacing:.1em;
+}
+.stepper{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:4px 8px;
+}
+.step{
+  font-family:var(--mono);
+  font-size:.68rem;
+  padding:3px 9px;
+  border-radius:999px;
+  color:var(--mut);
+  transition:.25s;
+  white-space:nowrap;
+}
+.step.done{color:var(--g);background:var(--g-dim)}
+.step.cur{color:#051b0d;background:var(--g);font-weight:800}
+@media(max-width:760px){
+  .stepper{order:3;width:100%;justify-content:space-between}
+  .step{font-size:.63rem;padding:3px 6px}
+}
+.sfx-btn{
+  background:var(--panel2);
+  color:var(--tx);
+  border:1px solid var(--line-bright);
+  border-radius:999px;
+  padding:6px 12px;
+  font-family:var(--mono);
+  font-size:.72rem;
+  font-weight:700;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:.2s;
+}
+.sfx-btn:hover{border-color:var(--g);color:var(--g)}
+.sfx-btn.muted{opacity:.65;border-color:var(--line)}
+
+/* LAYOUT CONTAINER */
+.wrap{
+  position:relative;
+  z-index:1;
+  max-width:1060px;
+  margin:0 auto;
+  padding:18px 16px 36px;
+}
+.screen{display:none}
+.screen.on{display:block;animation:screenIn .42s cubic-bezier(.16,1,.3,1)}
+@keyframes screenIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+h1,h2,h3,h4{margin:0;letter-spacing:.02em}
+.tag{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-family:var(--mono);
+  font-size:.72rem;
+  letter-spacing:.14em;
+  color:var(--g);
+  font-weight:700;
+  text-transform:uppercase;
+}
+.panel{
+  background:var(--panel-glass);
+  backdrop-filter:blur(8px);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:20px;
+  margin:14px 0;
+  box-shadow:0 12px 32px rgba(0,0,0,0.35);
+}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+
+/* BUTTONS */
+.btn{
+  background:linear-gradient(135deg,var(--g) 0%,#1fd15a 100%);
+  color:#041e0d;
+  border:0;
+  border-radius:12px;
+  padding:13px 24px;
+  font-weight:800;
+  letter-spacing:.06em;
+  font-size:.92rem;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  box-shadow:0 6px 20px rgba(46,230,107,0.25);
+  transition:transform .16s,filter .16s,box-shadow .16s;
+}
+.btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 10px 26px rgba(46,230,107,0.36)}
+.btn:active:not(:disabled){transform:translateY(0)}
+.btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+.btn.ghost{
+  background:var(--panel2);
+  color:var(--tx);
+  border:1px solid var(--line-bright);
+  box-shadow:none;
+}
+.btn.ghost:hover:not(:disabled){border-color:var(--g);color:var(--g);background:var(--panel)}
+.btn.sm{padding:8px 13px;font-size:.78rem;border-radius:9px}
+
+/* SCREEN 0 — MAIN MENU */
+.stadium-hero{
+  position:relative;
+  border-radius:20px;
+  overflow:hidden;
+  border:1px solid var(--line-bright);
+  background:radial-gradient(circle at 50% 15%,#163824 0%,#0b1510 65%,#070b09 100%);
+  box-shadow:0 20px 50px rgba(0,0,0,0.55);
+}
+.stadium-svg-wrap{
+  position:relative;
+  height:255px;
+  overflow:hidden;
+  border-bottom:1px solid var(--line);
+}
+.stadium-svg-wrap svg.pitch-bg{
+  width:100%;
+  height:100%;
+  display:block;
+}
+.crest-float{
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  z-index:3;
+  animation:crestPop .8s cubic-bezier(.16,1,.3,1),crestPulse 4s ease-in-out infinite .8s;
+}
+@keyframes crestPop{from{transform:translate(-50%,-50%) scale(.4);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes crestPulse{
+  0%,100%{filter:drop-shadow(0 8px 22px rgba(46,230,107,0.35))}
+  50%{filter:drop-shadow(0 12px 30px rgba(255,210,74,0.45))}
+}
+.hero-body{
+  padding:24px 20px 28px;
+  text-align:center;
+}
+.hero-body h1{
+  font-size:clamp(1.65rem,4.8vw,2.75rem);
+  font-weight:900;
+  line-height:1.12;
+  margin-top:8px;
+  background:linear-gradient(90deg,#ffffff 0%,var(--g) 55%,var(--y) 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.tagline{
+  color:var(--mut);
+  font-size:1.04rem;
+  margin:8px auto 18px;
+  max-width:560px;
+}
+.fixture-card{
+  max-width:720px;
+  margin:0 auto 20px;
+  background:rgba(7,11,9,0.78);
+  border:1px solid var(--line-bright);
+  border-radius:14px;
+  padding:12px 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:.82rem;
+}
+.fixture-teams{
+  font-weight:800;
+  letter-spacing:.04em;
+  color:var(--tx);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.fixture-vs{
+  font-family:var(--mono);
+  background:var(--y-dim);
+  color:var(--y);
+  border:1px solid rgba(255,210,74,0.4);
+  padding:2px 7px;
+  border-radius:6px;
+  font-size:.72rem;
+}
+.fixture-meta{
+  font-family:var(--mono);
+  font-size:.72rem;
+  color:var(--y);
+}
+.mode-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  max-width:720px;
+  margin:0 auto 22px;
+  text-align:left;
+}
+@media(max-width:620px){.mode-grid{grid-template-columns:1fr}}
+.mode-card{
+  background:var(--panel2);
+  border:2px solid var(--line);
+  border-radius:14px;
+  padding:14px 16px;
+  cursor:pointer;
+  transition:.2s;
+  position:relative;
+}
+.mode-card:hover{border-color:var(--line-bright)}
+.mode-card.on{
+  border-color:var(--g);
+  background:linear-gradient(155deg,#162a1f 0%,var(--panel2) 100%);
+  box-shadow:0 0 0 1px rgba(46,230,107,0.3),0 10px 24px rgba(0,0,0,0.35);
+}
+.mode-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:4px;
+}
+.mode-title{font-weight:800;font-size:.92rem;color:var(--tx)}
+.mode-pill{
+  font-family:var(--mono);
+  font-size:.66rem;
+  padding:2px 7px;
+  border-radius:6px;
+  background:var(--g-dim);
+  color:var(--g);
+  font-weight:700;
+}
+.mode-desc{font-size:.78rem;color:var(--mut);margin-bottom:8px}
+.pool-bar{height:6px;background:#090e0b;border-radius:99px;overflow:hidden;margin:6px 0}
+.pool-bar b{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--y));transition:width .4s}
+.pool-foot{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-family:var(--mono);
+  font-size:.7rem;
+  color:var(--mut);
+}
+.rstlink{
+  background:none;
+  border:1px solid var(--line-bright);
+  color:var(--y);
+  border-radius:6px;
+  padding:2px 8px;
+  font-family:var(--mono);
+  font-size:.68rem;
+  cursor:pointer;
+}
+.rstlink:hover{border-color:var(--y);background:var(--y-dim)}
+
+/* DIALOGUE & CONTRACT (SCREEN 1) */
+.dlg{display:flex;gap:14px;align-items:flex-start}
+.av{
+  flex:none;
+  width:48px;
+  height:48px;
+  border-radius:14px;
+  background:linear-gradient(135deg,var(--gd),#0b2917);
+  border:1.5px solid var(--g);
+  display:grid;
+  place-items:center;
+  font-family:var(--mono);
+  font-weight:800;
+  font-size:.82rem;
+  color:var(--g);
+}
+.av.gold{border-color:var(--y);color:var(--y);background:linear-gradient(135deg,#3d2f0d,#1c1607)}
+.bub{
+  flex:1;
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:4px 14px 14px 14px;
+  padding:13px 16px;
+}
+.bub small{
+  color:var(--g);
+  font-family:var(--mono);
+  font-weight:700;
+  font-size:.72rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  display:block;
+  margin-bottom:3px;
+}
+.bub.gold small{color:var(--y)}
+
+.contract-sheet{
+  position:relative;
+  background:linear-gradient(180deg,#121c17 0%,#0d1410 100%);
+  border:1.5px solid var(--line-bright);
+  border-radius:16px;
+  padding:22px;
+  margin:16px 0;
+  overflow:hidden;
+}
+.contract-hdr{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+  flex-wrap:wrap;
+  padding-bottom:14px;
+  border-bottom:1px dashed var(--line-bright);
+  margin-bottom:16px;
+}
+.kpi-list{display:grid;gap:12px}
+.kpi-item{
+  display:flex;
+  gap:14px;
+  align-items:flex-start;
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:13px 15px;
+}
+.kpi-num{
+  flex:none;
+  width:30px;
+  height:30px;
+  border-radius:8px;
+  background:var(--g-dim);
+  border:1px solid rgba(46,230,107,0.4);
+  color:var(--g);
+  font-family:var(--mono);
+  font-weight:800;
+  display:grid;
+  place-items:center;
+  font-size:.85rem;
+}
+.kpi-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.kbadge{
+  font-family:var(--mono);
+  font-size:.68rem;
+  padding:2px 8px;
+  border-radius:6px;
+  background:#090e0b;
+  border:1px solid var(--line-bright);
+  color:var(--y);
+}
+.sign-check{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  background:var(--panel2);
+  border:1px solid var(--line-bright);
+  border-radius:10px;
+  padding:9px 14px;
+  cursor:pointer;
+  font-size:.84rem;
+  color:var(--tx);
+  user-select:none;
+}
+.sign-check input{
+  width:18px;
+  height:18px;
+  accent-color:var(--g);
+  cursor:pointer;
+}
+.stamp-box{
+  display:none;
+  border:2.5px solid var(--g);
+  color:var(--g);
+  font-family:var(--mono);
+  font-weight:900;
+  font-size:.82rem;
+  letter-spacing:.14em;
+  padding:6px 14px;
+  border-radius:8px;
+  text-transform:uppercase;
+  background:rgba(46,230,107,0.08);
+  animation:stampIn .4s cubic-bezier(.22,1,.36,1) forwards;
+}
+.stamp-box.show{display:inline-block}
+@keyframes stampIn{
+  0%{transform:scale(2) rotate(-14deg);opacity:0}
+  70%{transform:scale(.95) rotate(-5deg);opacity:1}
+  100%{transform:scale(1) rotate(-6deg);opacity:1}
+}
+
+/* SCREEN 2 — TACTICAL BRIEFING + SIMULATOR */
+.card-tabs{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  margin:14px 0 10px;
+}
+@media(max-width:600px){.card-tabs{grid-template-columns:repeat(2,1fr)}}
+.ctab{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:9px 10px;
+  color:var(--mut);
+  font-size:.78rem;
+  font-weight:700;
+  cursor:pointer;
+  text-align:left;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  transition:.2s;
+}
+.ctab:hover{border-color:var(--line-bright);color:var(--tx)}
+.ctab.seen{border-color:var(--gd);color:var(--tx)}
+.ctab.cur{border-color:var(--g);background:linear-gradient(145deg,#172d21,var(--panel2));color:var(--g)}
+.tactic-card{
+  background:linear-gradient(160deg,var(--panel2) 0%,var(--panel) 100%);
+  border:1.5px solid var(--g);
+  border-radius:18px;
+  padding:22px;
+  box-shadow:0 14px 34px rgba(0,0,0,0.4);
+  animation:screenIn .35s ease;
+}
+.formula-banner{
+  font-family:var(--mono);
+  background:#070c09;
+  border:1px solid var(--line-bright);
+  border-left:4px solid var(--y);
+  border-radius:10px;
+  padding:12px 14px;
+  margin:12px 0;
+  color:var(--y);
+  font-size:1.05rem;
+  font-weight:700;
+  overflow-x:auto;
+}
+.diagram-strip{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  flex-wrap:wrap;
+  background:#0a110d;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px;
+  margin:12px 0;
+}
+.d-node{
+  padding:6px 11px;
+  border-radius:8px;
+  background:var(--panel2);
+  border:1px solid var(--line-bright);
+  font-family:var(--mono);
+  font-size:.75rem;
+  color:var(--tx);
+}
+.d-node.hi{border-color:var(--g);background:var(--g-dim);color:var(--g);font-weight:700}
+.d-arrow{color:var(--y);font-family:var(--mono);font-weight:800}
+
+.det-toggle{
+  width:100%;
+  background:#0b120e;
+  border:1px solid var(--line-bright);
+  color:var(--g);
+  border-radius:10px;
+  padding:9px 12px;
+  font-family:var(--mono);
+  font-size:.76rem;
+  font-weight:700;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-top:10px;
+}
+.det-body{
+  max-height:0;
+  overflow:hidden;
+  transition:max-height .45s ease,margin-top .3s ease;
+  color:var(--mut);
+  font-size:.9rem;
+}
+.tactic-card.open .det-body{max-height:260px;margin-top:10px}
+
+.dots{display:flex;align-items:center;gap:6px}
+.dot{
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:var(--line-bright);
+  transition:.25s;
+}
+.dot.seen{background:var(--gd);border:1px solid var(--g)}
+.dot.cur{background:var(--g);transform:scale(1.25)}
+
+/* INTERACTIVE FORMULA SANDBOX */
+.sandbox{
+  margin-top:16px;
+  background:linear-gradient(180deg,#0c1410 0%,#080d0a 100%);
+  border:1.5px solid var(--line-bright);
+  border-radius:16px;
+  padding:18px;
+}
+.sbx-tabs{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  margin:10px 0 14px;
+}
+.sbx-tab{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  color:var(--mut);
+  border-radius:8px;
+  padding:6px 11px;
+  font-family:var(--mono);
+  font-size:.74rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:.18s;
+}
+.sbx-tab:hover{border-color:var(--line-bright);color:var(--tx)}
+.sbx-tab.on{background:var(--y-dim);border-color:var(--y);color:var(--y)}
+.sbx-controls{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:12px;
+  margin-bottom:12px;
+}
+.slider-box{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:10px 12px;
+}
+.slider-top{
+  display:flex;
+  justify-content:space-between;
+  font-family:var(--mono);
+  font-size:.78rem;
+  margin-bottom:6px;
+}
+.slider-box input[type="range"]{
+  width:100%;
+  accent-color:var(--g);
+  cursor:pointer;
+}
+.sbx-out{
+  padding:12px 14px;
+  border-radius:10px;
+  background:#050907;
+  border:1px solid var(--line-bright);
+  border-left:4px solid var(--g);
+  font-family:var(--mono);
+  font-size:.84rem;
+  color:var(--tx);
+  line-height:1.55;
+}
+.sbx-out strong{color:var(--y);font-size:.98rem}
+
+.bar{height:8px;background:#0a100d;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g),var(--y));transition:width .5s ease}
+
+/* SCREEN 3 — MATCHDAY ENGINE */
+.broadcast-hud{
+  background:linear-gradient(180deg,#090f0c 0%,#0d1511 100%);
+  border:1.5px solid var(--line-bright);
+  border-radius:18px;
+  padding:14px 18px;
+  box-shadow:0 14px 36px rgba(0,0,0,0.5);
+}
+.hud-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:10px;
+}
+.live-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  background:var(--r-dim);
+  border:1px solid rgba(255,90,95,0.45);
+  color:var(--r);
+  font-family:var(--mono);
+  font-size:.72rem;
+  font-weight:800;
+  padding:4px 10px;
+  border-radius:999px;
+}
+.live-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--r);
+  animation:livePulse 1.1s infinite;
+}
+@keyframes livePulse{50%{opacity:.25;transform:scale(.8)}}
+.scoreboard-core{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  gap:12px;
+  align-items:center;
+  background:#050806;
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:10px 14px;
+}
+.club-side{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:900;
+  font-size:clamp(.78rem,2.4vw,1.02rem);
+  letter-spacing:.04em;
+}
+.club-side.away{justify-content:flex-end;text-align:right}
+.club-badge{
+  width:32px;
+  height:32px;
+  border-radius:9px;
+  display:grid;
+  place-items:center;
+  font-family:var(--mono);
+  font-size:.72rem;
+  font-weight:900;
+  flex:none;
+}
+.club-badge.home{background:var(--g-dim);border:1.5px solid var(--g);color:var(--g)}
+.club-badge.away{background:var(--r-dim);border:1.5px solid var(--r);color:var(--r)}
+.led-score{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-family:var(--mono);
+  font-size:clamp(1.6rem,5vw,2.3rem);
+  font-weight:900;
+  color:var(--y);
+  background:#0c130f;
+  border:1px solid var(--line-bright);
+  border-radius:10px;
+  padding:2px 14px;
+}
+.led-score span{min-width:22px;text-align:center}
+
+.match-grid{
+  display:grid;
+  grid-template-columns:360px 1fr;
+  gap:16px;
+  margin-top:14px;
+  align-items:start;
+}
+@media(max-width:860px){.match-grid{grid-template-columns:1fr}}
+
+/* INTERACTIVE SVG TACTICAL PITCH */
+.pitch-card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:14px;
+}
+.pitch-svg-box{
+  position:relative;
+  border-radius:12px;
+  overflow:hidden;
+  border:1.5px solid rgba(46,230,107,0.35);
+  background:#0c2b1a;
+  margin:10px 0;
+}
+.pitch-svg-box svg{width:100%;height:auto;display:block}
+.pitch-caption{
+  font-family:var(--mono);
+  font-size:.72rem;
+  color:var(--mut);
+  background:#080e0b;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:7px 10px;
+  text-align:center;
+}
+
+/* QUESTION & OPTIONS */
+.q-card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:20px;
+}
+.tbadge{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  background:var(--g-dim);
+  color:var(--g);
+  border:1px solid rgba(46,230,107,0.4);
+  border-radius:7px;
+  padding:3px 9px;
+  font-family:var(--mono);
+  font-size:.72rem;
+  font-weight:700;
+}
+.q-text{
+  font-size:1.04rem;
+  color:var(--tx);
+  margin:12px 0 16px;
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:14px 16px;
+}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+@media(max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{
+  display:flex;
+  gap:11px;
+  align-items:center;
+  background:var(--panel2);
+  color:var(--tx);
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  padding:12px 14px;
+  font-family:var(--mono);
+  font-size:1.02rem;
+  font-weight:700;
+  cursor:pointer;
+  text-align:left;
+  transition:.16s;
+}
+.opt b{
+  background:#0a100d;
+  border:1px solid var(--line-bright);
+  border-radius:8px;
+  width:30px;
+  height:30px;
+  display:grid;
+  place-items:center;
+  flex:none;
+  font-size:.85rem;
+  color:var(--g);
+}
+.opt:hover:not(:disabled){border-color:var(--g);transform:translateY(-1px)}
+.opt.sel{border-color:var(--y);background:rgba(255,210,74,0.08);box-shadow:0 0 0 2px rgba(255,210,74,0.2)}
+.opt.sel b{background:var(--y);color:#000;border-color:var(--y)}
+.opt.ok{border-color:var(--g);background:rgba(46,230,107,0.16)}
+.opt.ok b{background:var(--g);color:#000;border-color:var(--g)}
+.opt.bad{border-color:var(--r);background:rgba(255,90,95,0.16);animation:shake .4s}
+.opt.bad b{background:var(--r);color:#fff;border-color:var(--r)}
+.opt:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.hbox{
+  display:none;
+  background:rgba(255,210,74,0.1);
+  border:1px solid rgba(255,210,74,0.35);
+  border-left:4px solid var(--y);
+  border-radius:10px;
+  padding:11px 14px;
+  margin-top:12px;
+  font-size:.9rem;
+  color:#fde68a;
+}
+.hbox.show{display:block;animation:screenIn .3s ease}
+
+.fb{
+  border-radius:12px;
+  padding:14px 16px;
+  margin-top:14px;
+  display:none;
+}
+.fb.show{display:block;animation:screenIn .35s ease}
+.fb.ok{background:rgba(46,230,107,0.12);border:1px solid rgba(46,230,107,0.45);border-left:5px solid var(--g)}
+.fb.bad{background:rgba(255,90,95,0.12);border:1px solid rgba(255,90,95,0.45);border-left:5px solid var(--r)}
+.fb-formula{
+  margin-top:8px;
+  padding:8px 11px;
+  border-radius:8px;
+  background:#070c09;
+  border:1px solid var(--line-bright);
+  font-family:var(--mono);
+  font-size:.82rem;
+  color:var(--y);
+}
+
+/* GOAL OVERLAY */
+.ov{
+  position:fixed;
+  inset:0;
+  display:none;
+  place-items:center;
+  pointer-events:none;
+  z-index:60;
+  background:rgba(4,8,6,0.45);
+  backdrop-filter:blur(3px);
+}
+.ov.show{display:grid;animation:ovFade 1.45s ease forwards}
+.ov-card{
+  padding:22px 34px;
+  border-radius:20px;
+  background:#080e0b;
+  border:2px solid currentColor;
+  text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,0.75);
+}
+.ov-card strong{
+  display:block;
+  font-size:clamp(2.2rem,9vw,4.5rem);
+  font-weight:900;
+  letter-spacing:.05em;
+  line-height:1.05;
+}
+.ov-card span{
+  display:block;
+  font-family:var(--mono);
+  font-size:.82rem;
+  color:var(--tx);
+  margin-top:6px;
+  letter-spacing:.12em;
+}
+@keyframes ovFade{
+  0%{opacity:0;transform:scale(.6)}
+  20%{opacity:1;transform:scale(1.04)}
+  80%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(1.08)}
+}
+
+/* SCREEN 4 — PRESS CONFERENCE */
+.press-banner{
+  background:repeating-linear-gradient(135deg,#0f1813 0 18px,#132019 18px 36px);
+  border:1px solid var(--line-bright);
+  border-radius:14px;
+  padding:12px 16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px}
+.idea-chip{
+  background:var(--panel2);
+  border:1px solid var(--line-bright);
+  color:var(--mut);
+  border-radius:999px;
+  padding:5px 12px;
+  font-size:.76rem;
+  cursor:pointer;
+  transition:.15s;
+}
+.idea-chip:hover{border-color:var(--g);color:var(--g)}
+textarea{
+  width:100%;
+  min-height:84px;
+  background:#090e0b;
+  color:var(--tx);
+  border:1.5px solid var(--line-bright);
+  border-radius:12px;
+  padding:12px;
+  font:inherit;
+}
+textarea:focus{outline:none;border-color:var(--g)}
+
+/* SCREEN 5 — MANAGER REPORT */
+.report-hero{
+  display:grid;
+  grid-template-columns:170px 1fr;
+  gap:20px;
+  align-items:center;
+  padding:22px;
+  border-radius:18px;
+  border:1.5px solid var(--line);
+  margin:14px 0;
+}
+@media(max-width:600px){.report-hero{grid-template-columns:1fr;text-align:center}}
+.report-hero.a{border-color:var(--g);background:linear-gradient(145deg,#0f2919 0%,#0b1510 100%)}
+.report-hero.b{border-color:var(--y);background:linear-gradient(145deg,#2a230d 0%,#12110a 100%)}
+.report-hero.c{border-color:var(--r);background:linear-gradient(145deg,#2c1114 0%,#140b0c 100%)}
+.gauge-wrap{
+  position:relative;
+  width:150px;
+  height:150px;
+  margin:0 auto;
+}
+.gauge-val{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--mono);
+}
+.gauge-val b{font-size:1.75rem;color:var(--tx);line-height:1}
+.gauge-val small{font-size:.66rem;color:var(--mut);letter-spacing:.1em;margin-top:4px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:14px 0}
+.stat{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:14px;
+  text-align:center;
+}
+.stat b{display:block;font-family:var(--mono);font-size:1.65rem;color:var(--y);margin-bottom:2px}
+.stat span{font-size:.78rem;color:var(--mut)}
+
+.rev-item{
+  border:1px solid var(--line);
+  border-left:4px solid var(--g);
+  padding:11px 14px;
+  margin:9px 0;
+  background:var(--panel2);
+  border-radius:0 12px 12px 0;
+}
+.rev-item.miss{border-left-color:var(--r)}
+</style>
+</head>
+<body>
+
+<!-- PERSISTENT BROADCAST HEADER BAR -->
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <!-- Custom Original Garuda Muda FC Crest (Emerald/Gold Garuda Wing & Star) -->
+      <svg width="36" height="36" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <path d="M32 4L54 13V31C54 45.2 44.6 56.4 32 60C19.4 56.4 10 45.2 10 31V13L32 4Z" fill="#0d1712" stroke="#2ee66b" stroke-width="3"/>
+        <path d="M16 23L28 28L22 36L16 23Z" fill="#ffd24a"/>
+        <path d="M48 23L36 28L42 36L48 23Z" fill="#ffd24a"/>
+        <polygon points="32,12 34.4,17.2 40,17.9 35.8,21.7 36.9,27.2 32,24.4 27.1,27.2 28.2,21.7 24,17.9 29.6,17.2" fill="#ffd24a"/>
+        <circle cx="32" cy="40" r="8" fill="#f2f7f4" stroke="#2ee66b" stroke-width="2"/>
+        <polygon points="32,35 35.5,38 34,42.5 30,42.5 28.5,38" fill="#070b09"/>
+      </svg>
+      <div class="brand-txt">
+        <strong>GARUDA MUDA FC</strong>
+        <span>LIGA UTAMA • LAGA PENENTUAN DEGRADASI</span>
+      </div>
+    </div>
+
+    <nav class="stepper" aria-label="Tahapan Karier Manajer">
+      <span class="step" id="st-1">01 Kontrak</span>
+      <span class="step" id="st-2">02 Briefing</span>
+      <span class="step" id="st-3">03 Laga</span>
+      <span class="step" id="st-4">04 Pers</span>
+      <span class="step" id="st-5">05 Rapor</span>
+    </nav>
+
+    <button type="button" class="sfx-btn" id="sfx-btn" onclick="toggleSfx()">
+      <span id="sfx-ico">🔊</span><span id="sfx-lbl">SFX ON</span>
+    </button>
+  </div>
+</header>
+
+<!-- FLOATING GOAL / CONCEDED OVERLAY -->
+<div class="ov" id="ov">
+  <div class="ov-card" id="ov-card">
+    <strong id="ov-title">⚽ GOL!</strong>
+    <span id="ov-sub">GARUDA MUDA FC UNGGUL</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 0 — MAIN MENU                                                  -->
+  <!-- ===================================================================== -->
+  <section class="screen on" id="s0">
+    <div class="stadium-hero">
+      <div class="stadium-svg-wrap">
+        <!-- Night Stadium SVG Pitch, Floodlights & Rolling Ball -->
+        <svg class="pitch-bg" viewBox="0 0 960 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="floodL" cx="15%" cy="0%" r="65%">
+              <stop offset="0%" stop-color="#2ee66b" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#070b09" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="floodR" cx="85%" cy="0%" r="65%">
+              <stop offset="0%" stop-color="#ffd24a" stop-opacity="0.25"/>
+              <stop offset="100%" stop-color="#070b09" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="960" height="260" fill="#0b1f14"/>
+          <g opacity="0.45">
+            <rect x="0" y="0" width="80" height="260" fill="#133824"/>
+            <rect x="160" y="0" width="80" height="260" fill="#133824"/>
+            <rect x="320" y="0" width="80" height="260" fill="#133824"/>
+            <rect x="480" y="0" width="80" height="260" fill="#133824"/>
+            <rect x="640" y="0" width="80" height="260" fill="#133824"/>
+            <rect x="800" y="0" width="80" height="260" fill="#133824"/>
+          </g>
+          <rect width="960" height="260" fill="url(#floodL)"/>
+          <rect width="960" height="260" fill="url(#floodR)"/>
+          <!-- Pitch Markings -->
+          <rect x="28" y="18" width="904" height="224" rx="6" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="2"/>
+          <line x1="480" y1="18" x2="480" y2="242" stroke="rgba(255,255,255,0.32)" stroke-width="2"/>
+          <circle cx="480" cy="130" r="48" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="2"/>
+          <rect x="28" y="68" width="110" height="124" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+          <rect x="822" y="68" width="110" height="124" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+          <!-- Animated Passing Vector & Rolling Football -->
+          <path d="M 150 192 Q 320 60 480 130 T 810 82" fill="none" stroke="#2ee66b" stroke-width="2.5" stroke-dasharray="8 6" opacity="0.75">
+            <animate attributeName="stroke-dashoffset" from="140" to="0" dur="3.6s" repeatCount="indefinite"/>
+          </path>
+          <g>
+            <circle r="7.5" fill="#f2f7f4" stroke="#070b09" stroke-width="1.5"/>
+            <circle r="2.5" fill="#070b09"/>
+            <animateMotion dur="3.6s" repeatCount="indefinite" path="M 150 192 Q 320 60 480 130 T 810 82"/>
+          </g>
+        </svg>
+
+        <!-- Garuda Muda FC Hero Crest -->
+        <div class="crest-float">
+          <svg width="116" height="116" viewBox="0 0 140 140" fill="none" role="img" aria-label="Logo Garuda Muda FC">
+            <path d="M70 8L122 28V68C122 100.5 100 125.5 70 134C40 125.5 18 100.5 18 68V28L70 8Z" fill="#080e0b" stroke="#ffd24a" stroke-width="3.5"/>
+            <path d="M70 15L115 33V67C115 95.5 96 117.5 70 125C44 117.5 25 95.5 25 67V33L70 15Z" fill="#101b15" stroke="#2ee66b" stroke-width="2.5"/>
+            <!-- Stylized Emerald & Gold Garuda Wings + Star -->
+            <path d="M30 48L58 60L47 72L30 60V48Z" fill="#ffd24a"/>
+            <path d="M110 48L82 60L93 72L110 60V48Z" fill="#ffd24a"/>
+            <polygon points="70,22 74.2,31.2 84.3,32.4 76.8,39.2 78.8,49.1 70,44.2 61.2,49.1 63.2,39.2 55.7,32.4 65.8,31.2" fill="#ffd24a"/>
+            <circle cx="70" cy="76" r="17" fill="#f2f7f4" stroke="#2ee66b" stroke-width="2.5"/>
+            <polygon points="70,65 78.5,71 75,81 65,81 61.5,71" fill="#070b09"/>
+            <rect x="36" y="100" width="68" height="16" rx="4" fill="#2ee66b"/>
+            <text x="70" y="111" text-anchor="middle" fill="#051a0d" font-family="sans-serif" font-weight="900" font-size="9.2" letter-spacing="0.9">GARUDA MUDA</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="hero-body">
+        <div class="tag">Simulasi Manajemen Taktik &amp; Kaidah Pencacahan</div>
+        <h1>TACTICS &amp; ODDS:<br>FOOTBALL MANAGER EDITION</h1>
+        <p class="tagline">Racik Formasi. Hitung Peluang. Menangkan Laga.</p>
+
+        <!-- Fixture Banner -->
+        <div class="fixture-card">
+          <div class="fixture-teams">
+            <span>GARUDA MUDA FC</span>
+            <span class="fixture-vs">VS</span>
+            <span style="color:var(--r)">RIVAL UNITED</span>
+          </div>
+          <div class="fixture-meta">Pekan Terakhir • Misi Lolos Degradasi</div>
+        </div>
+
+        <!-- Two Interactive Mode Cards -->
+        <div class="mode-grid">
+          <div class="mode-card on" id="m-rand" onclick="setMode('random')">
+            <div class="mode-top">
+              <span class="mode-title">🎲 Mode Variatif (20 Skenario Acak)</span>
+              <span class="mode-pill">ACAK</span>
+            </div>
+            <div class="mode-desc">Memilih 1 skenario baru per momen dari 20 skenario taktik tanpa pengulangan.</div>
+            <div class="pool-bar"><b id="pool-bar-fill" style="width:0%"></b></div>
+            <div class="pool-foot" id="poolinfo">
+              <span>0 / 20 Skenario Dikuasai</span>
+            </div>
+          </div>
+
+          <div class="mode-card" id="m-clas" onclick="setMode('classic')">
+            <div class="mode-top">
+              <span class="mode-title">📋 Mode Klasik (5 Skenario Utama)</span>
+              <span class="mode-pill" style="background:var(--y-dim);color:var(--y)">STANDAR</span>
+            </div>
+            <div class="mode-desc">Memainkan 5 skenario utama kurikulum dari Menit 15’ hingga Adu Penalti Menit 120’.</div>
+            <div class="pool-foot" style="margin-top:14px">
+              <span>5 Momen Krusial Utama</span>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn" onclick="sfx('click');go(1)">
+          <span>MULAI KARIER</span>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 1 — BOARD CONTRACT                                             -->
+  <!-- ===================================================================== -->
+  <section class="screen" id="s1">
+    <div class="tag">Ruang Direksi Klub</div>
+    <h2 style="font-size:clamp(1.4rem,4vw,2rem);margin-top:4px">KONTRAK MANAJER — GARUDA MUDA FC</h2>
+
+    <div class="panel dlg">
+      <div class="av gold">CH</div>
+      <div class="bub gold">
+        <small>Chairman • Direksi Garuda Muda FC</small>
+        “Selamat datang, Coach. Misi Anda jelas: menangkan laga penentuan ini untuk lolos dari degradasi. Pahami target taktik berikut sebelum menandatangani kontrak.”
+      </div>
+    </div>
+
+    <div class="contract-sheet">
+      <div class="contract-hdr">
+        <div>
+          <div class="tag">Mandat Resmi Musim Ini</div>
+          <h3 style="font-size:1.15rem;margin-top:4px">TARGET KINERJA &amp; KOMBINATORIKA</h3>
+        </div>
+        <div style="text-align:right">
+          <div class="stamp-box" id="contract-stamp">DISETUJUI • HEAD COACH</div>
+        </div>
+      </div>
+
+      <div class="kpi-list">
+        <div class="kpi-item">
+          <div class="kpi-num">01</div>
+          <div>
+            <strong>Menentukan variasi susunan tim menggunakan Aturan Pengisian Tempat dan Faktorial.</strong>
+            <div class="kpi-badges">
+              <span class="kbadge">n₁ × n₂ × … × nₖ</span>
+              <span class="kbadge">n! = n × (n−1) × … × 1</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-item">
+          <div class="kpi-num">02</div>
+          <div>
+            <strong>Membedakan Kombinasi (urutan bebas) dan Permutasi (urutan diperhatikan).</strong>
+            <div class="kpi-badges">
+              <span class="kbadge">C(n,r) = n! / [r!(n−r)!]</span>
+              <span class="kbadge">P(n,r) = n! / (n−r)!</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-item">
+          <div class="kpi-num">03</div>
+          <div>
+            <strong>Memecahkan masalah rotasi skuad dan skema pertandingan secara akurat.</strong>
+            <div class="kpi-badges">
+              <span class="kbadge">5 Momen Krusial • 90’ + Extra Time</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+        <label class="sign-check">
+          <input type="checkbox" id="agree-cb" onchange="toggleAgree()">
+          <span>Saya menyetujui mandat taktik &amp; siap memimpin Garuda Muda FC</span>
+        </label>
+        <button type="button" class="btn" id="sign-btn" disabled onclick="signContract()">
+          <span>✍️ TANDA TANGANI KONTRAK</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 2 — PRE-MATCH TACTICAL BRIEFING + SIMULATOR                    -->
+  <!-- ===================================================================== -->
+  <section class="screen" id="s2">
+    <div class="tag">Persiapan Pertandingan</div>
+    <h2 style="font-size:clamp(1.4rem,4vw,2rem);margin-top:4px">RUANG GANTI — PAPAN TAKTIK ASISTEN PELATIH</h2>
+
+    <div class="panel dlg">
+      <div class="av">AS</div>
+      <div class="bub">
+        <small>Asisten Pelatih • Analis Kaidah Pencacahan</small>
+        “Kick-off sebentar lagi, Coach. Pelajari empat kartu taktik dasar ini dan uji rumus di simulator agar tidak salah mengambil keputusan di lapangan.”
+      </div>
+    </div>
+
+    <!-- Quick-Jump Card Tabs (1-4) -->
+    <div class="card-tabs" id="ctabs"></div>
+
+    <!-- Interactive Tactical Card -->
+    <div class="tactic-card" id="card"></div>
+
+    <!-- Card Navigation, Progress Dots & Progress Bar -->
+    <div class="row" style="margin-top:14px">
+      <button type="button" class="btn ghost sm" id="prev" onclick="nav(-1)">← Sebelumnya</button>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="dots" id="card-dots"></div>
+        <span style="font-family:var(--mono);font-size:.82rem;color:var(--g);font-weight:700" id="prog">Kartu dipelajari: 1 / 4</span>
+      </div>
+      <button type="button" class="btn ghost sm" id="next" onclick="nav(1)">Berikutnya →</button>
+    </div>
+    <div class="bar" style="margin:12px 0 16px"><b id="pbar"></b></div>
+
+    <!-- Interactive Formula Sandbox ("Simulator Rumus Taktik") -->
+    <div class="sandbox">
+      <div class="row">
+        <div>
+          <div class="tag" style="color:var(--y)">⚡ Simulator Rumus Taktik</div>
+          <h3 style="font-size:1.05rem;margin-top:2px">Uji Perhitungan Kaidah Pencacahan Secara Real-Time</h3>
+        </div>
+      </div>
+      <div class="sbx-tabs" id="sbx-tabs">
+        <button type="button" class="sbx-tab on" data-mode="slot" onclick="setSbxMode('slot')">Pengisian Tempat</button>
+        <button type="button" class="sbx-tab" data-mode="fact" onclick="setSbxMode('fact')">Faktorial n!</button>
+        <button type="button" class="sbx-tab" data-mode="comb" onclick="setSbxMode('comb')">Kombinasi C(n,r)</button>
+        <button type="button" class="sbx-tab" data-mode="perm" onclick="setSbxMode('perm')">Permutasi P(n,r)</button>
+      </div>
+      <div class="sbx-controls" id="sbx-controls"></div>
+      <div class="sbx-out" id="sbx-out"></div>
+    </div>
+
+    <div class="row" style="margin-top:18px">
+      <div style="font-size:.82rem;color:var(--mut)" id="kh">Buka keempat kartu taktik untuk mengaktifkan tombol kick-off.</div>
+      <button type="button" class="btn" id="kick" disabled onclick="startMatch()">
+        <span>⚽ MASUK KE STADION (KICK-OFF)</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 3 — MATCHDAY ENGINE                                            -->
+  <!-- ===================================================================== -->
+  <section class="screen" id="s3">
+    <!-- Broadcast Scoreboard HUD -->
+    <div class="broadcast-hud">
+      <div class="hud-top">
+        <div class="live-pill"><span class="live-dot"></span><span>LIVE MATCHDAY • MENIT <b id="mn">15</b>’</span></div>
+        <div style="font-family:var(--mono);font-size:.78rem;color:var(--mut)" id="mo">Momen 1 dari 5</div>
+      </div>
+
+      <div class="scoreboard-core">
+        <div class="club-side home">
+          <div class="club-badge home">GMFC</div>
+          <span>GARUDA MUDA FC</span>
+        </div>
+        <div class="led-score" aria-label="Skor Pertandingan">
+          <span id="sc-g">0</span>
+          <small style="color:var(--mut);font-size:1.1rem">—</small>
+          <span id="sc-r" style="color:var(--r)">0</span>
+        </div>
+        <div class="club-side away">
+          <span>RIVAL UNITED</span>
+          <div class="club-badge away">RIV</div>
+        </div>
+      </div>
+
+      <div class="bar" style="margin-top:12px"><b id="mbar"></b></div>
+    </div>
+
+    <!-- Split Tactical Pitch & Active Scenario -->
+    <div class="match-grid">
+      <!-- Dynamic SVG Tactical Pitch Board -->
+      <aside class="pitch-card">
+        <div class="row" style="margin-bottom:4px">
+          <span class="tag">Papan Taktik</span>
+          <span style="font-family:var(--mono);font-size:.7rem;color:var(--y)" id="pitch-mode-lbl">4-3-3</span>
+        </div>
+        <div class="pitch-svg-box" id="pitch-box"></div>
+        <div class="pitch-caption" id="pitch-cap">Visualisasi posisi pemain aktif</div>
+      </aside>
+
+      <!-- Active Tactical Challenge -->
+      <div class="q-card">
+        <div class="row" style="margin-bottom:6px">
+          <div>
+            <div class="tag" id="qt-sub">MOMEN 1 — MENIT 15’</div>
+            <h3 id="qt" style="font-size:1.25rem;margin-top:2px">POROS UTAMA TIM</h3>
+          </div>
+          <span class="tbadge" id="qtopic">Aturan Pengisian Tempat</span>
+        </div>
+
+        <div style="margin:8px 0">
+          <button type="button" class="btn ghost sm" id="swb" onclick="swapScenario()">🔄 Ganti Skenario</button>
+        </div>
+
+        <div class="q-text" id="qs"></div>
+
+        <div class="opts" id="opts"></div>
+
+        <div class="row">
+          <button type="button" class="btn ghost sm" id="hb" onclick="hint()">💡 Hint Asisten</button>
+          <button type="button" class="btn" id="lk" disabled onclick="lock()">KUNCI JAWABAN</button>
+        </div>
+
+        <div class="hbox" id="hx"></div>
+        <div class="fb" id="fb"></div>
+
+        <div style="margin-top:14px;text-align:right">
+          <button type="button" class="btn" id="nx" style="display:none" onclick="nextQ()">LANJUT →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 4 — POST-MATCH PRESS CONFERENCE                                -->
+  <!-- ===================================================================== -->
+  <section class="screen" id="s4">
+    <div class="press-banner">
+      <div>
+        <div class="tag">Media Center Stadion</div>
+        <h2 style="font-size:clamp(1.3rem,4vw,1.85rem);margin-top:2px">KONFERENSI PERS PASCA-PERTANDINGAN</h2>
+      </div>
+      <div style="font-family:var(--mono);font-size:.82rem;background:#080e0b;border:1px solid var(--line-bright);padding:6px 12px;border-radius:10px">
+        SKOR AKHIR: <strong style="color:var(--y)" id="press-sc">0 — 0</strong>
+      </div>
+    </div>
+
+    <div class="panel dlg">
+      <div class="av gold">WR</div>
+      <div class="bub gold">
+        <small>Wartawan Olahraga Nasional</small>
+        “Pertandingan luar biasa, Coach! Jawab tiga pertanyaan media sebelum melihat evaluasi akhir manajemen.”
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="tag">Pertanyaan 1 — Pemahaman Konsep</div>
+      <p id="p1q" style="font-weight:600;margin:8px 0 12px"></p>
+      <div id="p1" style="display:grid;gap:10px"></div>
+      <div class="fb" id="f1"></div>
+    </div>
+
+    <div class="panel">
+      <div class="tag">Pertanyaan 2 — Evaluasi Diri</div>
+      <p style="font-weight:600;margin:8px 0 12px">“Kartu taktik mana yang paling menantang untuk diterapkan pada laga tadi?”</p>
+      <div class="opts" id="p2"></div>
+      <div class="fb ok" id="f2"></div>
+    </div>
+
+    <div class="panel">
+      <div class="tag">Pertanyaan 3 — Koneksi Nyata</div>
+      <p style="font-weight:600;margin:8px 0 6px">“Sebutkan satu contoh situasi sehari-hari yang menggunakan prinsip permutasi atau kombinasi!”</p>
+      <div class="chip-row">
+        <button type="button" class="idea-chip" onclick="fillIdea('Menyusun kode PIN ATM 4 angka berbeda (Permutasi karena urutan angka berpengaruh).')">+ Ide PIN ATM (Permutasi)</button>
+        <button type="button" class="idea-chip" onclick="fillIdea('Memilih 3 teman dari 10 anggota kelas untuk kelompok piket (Kombinasi karena urutan bebas).')">+ Ide Kelompok Piket (Kombinasi)</button>
+        <button type="button" class="idea-chip" onclick="fillIdea('Menentukan juara 1, 2, dan 3 lomba lari (Permutasi karena peringkat berbeda).')">+ Ide Juara Lomba (Permutasi)</button>
+      </div>
+      <textarea id="p3" placeholder="Tuliskan contoh situasi sehari-hari menurut pendapat Anda, Coach..."></textarea>
+    </div>
+
+    <div class="row">
+      <span style="font-size:.8rem;color:var(--mut)">Jawaban refleksi tidak mengubah skor utama pertandingan.</span>
+      <button type="button" class="btn" id="rp" disabled onclick="report()">📊 LIHAT RAPOR MANAJER</button>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 5 — MANAGER REPORT                                             -->
+  <!-- ===================================================================== -->
+  <section class="screen" id="s5">
+    <div class="tag">Evaluasi Akhir Direksi</div>
+    <h2 style="font-size:clamp(1.4rem,4vw,2rem);margin-top:4px">RAPOR PERFORMA MANAJER</h2>
+
+    <div class="report-hero" id="gr"></div>
+
+    <div class="stats" id="st"></div>
+
+    <div class="panel">
+      <div class="tag">Evaluasi Detail &amp; Ringkasan Materi Per Momen</div>
+      <div id="rv" style="margin-top:10px"></div>
+    </div>
+
+    <div class="panel">
+      <div class="tag">Catatan Refleksi Konferensi Pers</div>
+      <div id="rf" style="margin-top:6px;font-size:.9rem;color:var(--mut)"></div>
+    </div>
+
+    <div class="row">
+      <span style="font-size:.8rem;color:var(--mut)">Siap menghadapi musim berikutnya dengan variasi skenario baru?</span>
+      <button type="button" class="btn" onclick="reset()">🔄 MAIN LAGI</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+// ============================================================================
+// 1. WEB AUDIO API STADIUM SFX (NO EXTERNAL AUDIO FILES)
+// ============================================================================
+let sfxMuted = false;
+let actx = null;
+
+function getCtx() {
+  if (!actx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) actx = new AC();
+  }
+  if (actx && actx.state === 'suspended') actx.resume();
+  return actx;
+}
+
+function toggleSfx() {
+  sfxMuted = !sfxMuted;
+  $('sfx-ico').textContent = sfxMuted ? '🔇' : '🔊';
+  $('sfx-lbl').textContent = sfxMuted ? 'SFX OFF' : 'SFX ON';
+  $('sfx-btn').classList.toggle('muted', sfxMuted);
+  if (!sfxMuted) sfx('click');
+}
+
+function sfx(type) {
+  if (sfxMuted) return;
+  try {
+    const c = getCtx();
+    if (!c) return;
+    const t = c.currentTime;
+    if (type === 'click') {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(540, t);
+      o.frequency.exponentialRampToValueAtTime(780, t + 0.05);
+      g.gain.setValueAtTime(0.07, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t + 0.06);
+    } else if (type === 'whistle') {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(2720, t);
+      o.frequency.setValueAtTime(2860, t + 0.09);
+      o.frequency.setValueAtTime(2700, t + 0.18);
+      g.gain.setValueAtTime(0.08, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t + 0.34);
+    } else if (type === 'goal') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(f, t + idx * 0.08);
+        g.gain.setValueAtTime(0.11, t + idx * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.08 + 0.36);
+        o.connect(g); g.connect(c.destination);
+        o.start(t + idx * 0.08); o.stop(t + idx * 0.08 + 0.36);
+      });
+    } else if (type === 'bad') {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(195, t);
+      o.frequency.linearRampToValueAtTime(115, t + 0.36);
+      g.gain.setValueAtTime(0.08, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t + 0.38);
+    }
+  } catch (e) {}
+}
+
+// ============================================================================
+// 2. COMPLETE 20-SCENARIO BANK (4 DISTINCT SCENARIOS x 5 MOMENTS)
+// ============================================================================
+const BANK = [
+  // MOMEN 1 — MENIT 15' (Aturan Pengisian Tempat)
+  [
+    {
+      id:'m1_a', m:15, t:'Poros Utama Tim', topic:'Aturan Pengisian Tempat', f:'2 × 4 × 3 × 3 = 72',
+      pitch:{ mode:'POROS 1-1-1-1', type:'slots', cap:'Kalikan tiap slot: GK(2) × CB(4) × CM(3) × ST(3)',
+        nodes:[{x:50,y:86,l:'GK:2',c:'r'},{x:50,y:64,l:'CB:4',c:'b'},{x:50,y:40,l:'CM:3',c:'g'},{x:50,y:18,l:'ST:3',c:'y'}] },
+      s:'Skuad bugar tersedia: 2 kiper, 4 bek tengah, 3 gelandang, dan 3 striker. Berapa variasi susunan poros utama (1 kiper, 1 bek, 1 gelandang, 1 striker) yang dapat dibentuk?',
+      o:['12','36','72','144'], a:2,
+      h:'Kalikan seluruh jumlah kandidat dari keempat posisi berbeda tersebut.',
+      ok:'GOL! Racikan poros utama sempurna. Aturan pengisian tempat: 2 × 4 × 3 × 3 = 72 susunan.',
+      no:'KEBOBOLAN! Gunakan aturan pengisian tempat dengan mengalikan tiap slot: 2 × 4 × 3 × 3 = 72.'
+    },
+    {
+      id:'m1_b', m:15, t:'Rute Serangan Sayap', topic:'Aturan Pengisian Tempat', f:'3 × 4 × 2 = 24',
+      pitch:{ mode:'SAYAP 3-SLOT', type:'slots', cap:'Kalikan jalur sayap: WB(3) × AMF(4) × WNG(2)',
+        nodes:[{x:24,y:68,l:'WB:3',c:'b'},{x:50,y:44,l:'AMF:4',c:'g'},{x:78,y:22,l:'WNG:2',c:'y'}] },
+      s:'Untuk membongkar pertahanan rapat lawan, kamu menyiapkan kombinasi serangan sisi lapangan yang terdiri dari 1 bek sayap, 1 gelandang serang, dan 1 winger. Tersedia 3 bek sayap, 4 gelandang serang, dan 2 winger. Berapa rute variasi pemain yang terbentuk?',
+      o:['9','18','24','48'], a:2,
+      h:'Setiap posisi diisi 1 pemain secara bersamaan. Kalikan opsi dari ketiga posisi.',
+      ok:'GOL! Rute serangan sayap tajam membelah pertahanan! 3 × 4 × 2 = 24 variasi.',
+      no:'KEBOBOLAN! Kalikan seluruh kandidat dari tiga posisi berbeda: 3 × 4 × 2 = 24.'
+    },
+    {
+      id:'m1_c', m:15, t:'Variasi Seragam Tandang', topic:'Aturan Pengisian Tempat', f:'3 × 2 × 4 = 24',
+      pitch:{ mode:'KIT KOMBINASI', type:'slots', cap:'Kalikan perlengkapan: Jersey(3) × Celana(2) × Kaus Kaki(4)',
+        nodes:[{x:26,y:50,l:'JRS:3',c:'g'},{x:50,y:50,l:'CLN:2',c:'y'},{x:74,y:50,l:'KSK:4',c:'b'}] },
+      s:'Kitman tim membawa 3 model jersey, 2 warna celana, dan 4 pasang kaus kaki resmi untuk laga penentuan. Berapa banyak variasi setelan seragam lengkap yang dapat dikenakan tim?',
+      o:['9','12','24','36'], a:2,
+      h:'Pasangkan 1 jersey, 1 celana, dan 1 kaus kaki dengan mengalikan semua pilihan.',
+      ok:'GOL! Tampilan tim garang dan serasi! 3 × 2 × 4 = 24 variasi setelan seragam.',
+      no:'KEBOBOLAN! Gunakan aturan pengisian tempat untuk tiga komponen seragam: 3 × 2 × 4 = 24.'
+    },
+    {
+      id:'m1_d', m:15, t:'Segitiga Lini Tengah', topic:'Aturan Pengisian Tempat', f:'2 × 3 × 5 = 30',
+      pitch:{ mode:'MIDFIELD TRIANGLE', type:'slots', cap:'Kalikan trio tengah: DMF(2) × CMF(3) × AMF(5)',
+        nodes:[{x:50,y:72,l:'DMF:2',c:'b'},{x:32,y:46,l:'CMF:3',c:'g'},{x:68,y:26,l:'AMF:5',c:'y'}] },
+      s:'Kamu merancang segitiga lini tengah berisi 1 gelandang bertahan, 1 gelandang tengah, dan 1 gelandang serang. Tersedia 2 gelandang bertahan, 3 gelandang tengah, dan 5 gelandang serang. Berapa variasi trio lini tengah yang dapat disusun?',
+      o:['10','15','30','60'], a:2,
+      h:'Hitung hasil kali kandidat dari ketiga peran gelandang berbeda tersebut.',
+      ok:'GOL! Penguasaan bola lini tengah mutlak milik Garuda Muda! 2 × 3 × 5 = 30 variasi.',
+      no:'KEBOBOLAN! Kalikan jumlah pilihan pada masing-masing peran gelandang: 2 × 3 × 5 = 30.'
+    }
+  ],
+
+  // MOMEN 2 — MENIT 35' (Faktorial)
+  [
+    {
+      id:'m2_a', m:35, t:'Barisan Foto Tim', topic:'Faktorial', f:'5! = 5 × 4 × 3 × 2 × 1 = 120',
+      pitch:{ mode:'5 SLOT SEJAJAR', type:'fact', cap:'5 pemain menempati 5 posisi sejajar: 5! = 120',
+        nodes:[{x:16,y:50,l:'#1',c:'g'},{x:33,y:50,l:'#2',c:'g'},{x:50,y:50,l:'#3',c:'y'},{x:67,y:50,l:'#4',c:'g'},{x:84,y:50,l:'#5',c:'g'}] },
+      s:'Sebelum laga dimulai, 5 pemain bintang berdiri sejajar untuk sesi foto resmi. Berapa banyak susunan posisi berdiri berbeda yang bisa dibentuk?',
+      o:['25','60','120','240'], a:2,
+      h:'Menyusun seluruh 5 pemain dalam barisan sejajar menggunakan perkalian mundur 5!.',
+      ok:'GOL! Kekompakan tim meningkat. Susunan 5 pemain sejajar = 5! = 120.',
+      no:'KEBOBOLAN! Menyusun seluruh 5 unsur sejajar memakai faktorial: 5! = 120.'
+    },
+    {
+      id:'m2_b', m:35, t:'Pagar Betis Tendangan Bebas', topic:'Faktorial', f:'4! = 4 × 3 × 2 × 1 = 24',
+      pitch:{ mode:'4-MAN WALL', type:'fact', cap:'4 pemain berjajar rapat membentuk pagar betis: 4! = 24',
+        nodes:[{x:24,y:62,l:'P1',c:'b'},{x:41,y:62,l:'P2',c:'b'},{x:59,y:62,l:'P3',c:'b'},{x:76,y:62,l:'P4',c:'b'}] },
+      s:'Rival United mendapat tendangan bebas tepat di depan kotak penalti. Sebanyak 4 pemain berjajar rapat membentuk pagar betis. Berapa banyak susunan urutan berdiri keempat pemain tersebut?',
+      o:['12','16','24','48'], a:2,
+      h:'Seluruh 4 pemain ditempatkan pada 4 posisi berjajar tanpa sisa. Hitung 4!.',
+      ok:'GOL! Pagar betis kokoh memblokir sepakan lawan! 4! = 4 × 3 × 2 × 1 = 24 susunan.',
+      no:'KEBOBOLAN! Menyusun 4 pemain berjajar memakai faktorial: 4! = 24.'
+    },
+    {
+      id:'m2_c', m:35, t:'Barisan Keluar Lorong Stadion', topic:'Faktorial', f:'6! = 6 × 5 × 4 × 3 × 2 × 1 = 720',
+      pitch:{ mode:'6 TUNNEL LINE', type:'fact', cap:'6 pemain inti berbaris satu per satu: 6! = 720',
+        nodes:[{x:15,y:70,l:'1',c:'g'},{x:29,y:58,l:'2',c:'g'},{x:43,y:46,l:'3',c:'g'},{x:57,y:36,l:'4',c:'y'},{x:71,y:26,l:'5',c:'g'},{x:85,y:18,l:'6',c:'g'}] },
+      s:'Enam pemain inti berbaris memanjang satu per satu saat keluar dari lorong stadion menuju lapangan. Berapa banyak variasi urutan barisan yang dapat dibentuk dari keenam pemain tersebut?',
+      o:['36','120','360','720'], a:3,
+      h:'Mengurutkan seluruh 6 pemain dalam satu antrean memakai faktorial 6!.',
+      ok:'GOL! Aura juara terpancar sejak keluar lorong stadion! 6! = 720 urutan barisan.',
+      no:'KEBOBOLAN! Mengurutkan seluruh 6 pemain memakai faktorial: 6! = 720.'
+    },
+    {
+      id:'m2_d', m:35, t:'Rotasi Latihan Rondo', topic:'Faktorial', f:'3! = 3 × 2 × 1 = 6',
+      pitch:{ mode:'3 ZONA RONDO', type:'fact', cap:'3 gelandang bertukar 3 pos unik: 3! = 6',
+        nodes:[{x:26,y:48,l:'POS-1',c:'g'},{x:50,y:32,l:'POS-2',c:'y'},{x:74,y:48,l:'POS-3',c:'g'}] },
+      s:'Dalam sesi latihan rondo cepat, 3 gelandang inti diminta saling bertukar posisi menempati 3 pos berbeda (kiri, tengah, kanan). Berapa variasi penempatan posisi yang dapat dibuat?',
+      o:['3','6','9','12'], a:1,
+      h:'Seluruh 3 gelandang mengisi 3 pos berbeda. Gunakan faktorial 3!.',
+      ok:'GOL! Umpan satu-dua rondo membuat pressing lawan sia-sia! 3! = 3 × 2 × 1 = 6 cara.',
+      no:'KEBOBOLAN! Menempatkan 3 pemain ke 3 pos unik memakai faktorial: 3! = 6.'
+    }
+  ],
+
+  // MOMEN 3 — MENIT 55' (Kombinasi)
+  [
+    {
+      id:'m3_a', m:55, t:'Rombak Lini Belakang', topic:'Kombinasi', f:'C(8,4) = 8! / [4!(8−4)!] = 70',
+      shortPhrase:'memilih 4 bek dari 8 bek tanpa membedakan posisi',
+      pitch:{ mode:'PILIH 4 DARI 8', type:'comb', cap:'Kombinasi C(8,4) = 70 • Posisi spesifik bebas',
+        nodes:[{x:20,y:66,l:'BK1',c:'g'},{x:40,y:66,l:'BK2',c:'g'},{x:60,y:66,l:'BK3',c:'g'},{x:80,y:66,l:'BK4',c:'g'},
+               {x:20,y:34,l:'BK5',c:'m'},{x:40,y:34,l:'BK6',c:'m'},{x:60,y:34,l:'BK7',c:'m'},{x:80,y:34,l:'BK8',c:'m'}] },
+      s:'Dari 8 bek yang tersedia, pilih 4 bek untuk diturunkan bersamaan tanpa membedakan posisi spesifik. Berapa komposisi yang mungkin?',
+      o:['32','70','140','1.680'], a:1,
+      h:'Pemilihan kelompok pemain tanpa memperhatikan urutan atau posisi khusus memakai Kombinasi.',
+      ok:'GOL! Pertahanan kokoh. Karena posisi spesifik tidak dibedakan, gunakan kombinasi: C(8,4) = 70.',
+      no:'KEBOBOLAN! Pemilihan tanpa urutan menggunakan kombinasi: C(8,4) = 70.'
+    },
+    {
+      id:'m3_b', m:55, t:'Duet Striker Pemburu Gol', topic:'Kombinasi', f:'C(6,2) = 6! / [2!(6−2)!] = 15',
+      shortPhrase:'memilih 2 striker dari 6 striker tanpa peran khusus',
+      pitch:{ mode:'PILIH 2 DARI 6', type:'comb', cap:'Kombinasi C(6,2) = 15 • Tandem tanpa urutan',
+        nodes:[{x:36,y:25,l:'ST1',c:'y'},{x:64,y:25,l:'ST2',c:'y'},{x:22,y:56,l:'ST3',c:'m'},{x:41,y:56,l:'ST4',c:'m'},{x:59,y:56,l:'ST5',c:'m'},{x:78,y:56,l:'ST6',c:'m'}] },
+      s:'Dari 6 striker yang siap main, pilih 2 striker untuk berduet di lini depan tanpa pembagian peran khusus. Berapa banyak pasangan duet striker yang dapat dibentuk?',
+      o:['12','15','30','36'], a:1,
+      h:'Duet Pemain A dan B sama saja dengan Pemain B dan A. Gunakan kombinasi C(6,2).',
+      ok:'GOL! Duet striker tajam mengoyak jala lawan! Kombinasi C(6,2) = (6 × 5) / 2 = 15 pasangan.',
+      no:'KEBOBOLAN! Karena tanpa peran khusus, gunakan kombinasi: C(6,2) = 15.'
+    },
+    {
+      id:'m3_c', m:55, t:'Trio Gelandang Pekerja Keras', topic:'Kombinasi', f:'C(7,3) = 7! / [3!(7−3)!] = 35',
+      shortPhrase:'memilih 3 gelandang dari 7 gelandang tanpa membedakan posisi',
+      pitch:{ mode:'PILIH 3 DARI 7', type:'comb', cap:'Kombinasi C(7,3) = 35 • Kelompok tanpa sisi',
+        nodes:[{x:28,y:44,l:'GL1',c:'g'},{x:50,y:44,l:'GL2',c:'g'},{x:72,y:44,l:'GL3',c:'g'},
+               {x:20,y:72,l:'GL4',c:'m'},{x:40,y:72,l:'GL5',c:'m'},{x:60,y:72,l:'GL6',c:'m'},{x:80,y:72,l:'GL7',c:'m'}] },
+      s:'Dari 7 gelandang yang bugar, pilih 3 gelandang untuk menjaga lini tengah tanpa membedakan posisi spesifik. Berapa banyak komposisi trio yang mungkin?',
+      o:['21','35','105','210'], a:1,
+      h:'Pemilihan 3 orang dari 7 kandidat tanpa memperhatikan urutan memakai kombinasi C(7,3).',
+      ok:'GOL! Lini tengah terkunci rapat! Kombinasi C(7,3) = (7 × 6 × 5) / 6 = 35 komposisi.',
+      no:'KEBOBOLAN! Pemilihan tanpa pembagian posisi memakai kombinasi: C(7,3) = 35.'
+    },
+    {
+      id:'m3_d', m:55, t:'Delegasi Konferensi Pers', topic:'Kombinasi', f:'C(5,2) = 5! / [2!(5−2)!] = 10',
+      shortPhrase:'memilih 2 pemain dari 5 kapten tim sebagai delegasi',
+      pitch:{ mode:'PILIH 2 DARI 5', type:'comb', cap:'Kombinasi C(5,2) = 10 • Delegasi setara',
+        nodes:[{x:35,y:36,l:'KP1',c:'y'},{x:65,y:36,l:'KP2',c:'y'},{x:24,y:66,l:'KP3',c:'m'},{x:50,y:66,l:'KP4',c:'m'},{x:76,y:66,l:'KP5',c:'m'}] },
+      s:'Dari 5 kapten senior tim, pilih 2 pemain untuk mewakili klub dalam konferensi pers resmi dengan status setara. Berapa banyak pasangan delegasi yang dapat dipilih?',
+      o:['7','10','20','25'], a:1,
+      h:'Kedua pemain dipilih dengan status setara (urutan bebas). Gunakan kombinasi C(5,2).',
+      ok:'GOL! Komunikasi tim sangat solid! Kombinasi C(5,2) = (5 × 4) / 2 = 10 pasangan.',
+      no:'KEBOBOLAN! Karena status delegasi setara, gunakan kombinasi: C(5,2) = 10.'
+    }
+  ],
+
+  // MOMEN 4 — MENIT 75' (Kombinasi + Aturan Pengisian Tempat)
+  [
+    {
+      id:'m4_a', m:75, t:'Double Super-Sub', topic:'Kombinasi + Aturan Pengisian Tempat', f:'C(5,2) × C(4,2) = 10 × 6 = 60',
+      pitch:{ mode:'SUB 2 CM + 2 ST', type:'slots', cap:'C(5,2) Gelandang × C(4,2) Striker = 60',
+        nodes:[{x:34,y:56,l:'CM1',c:'g'},{x:66,y:56,l:'CM2',c:'g'},{x:34,y:26,l:'ST1',c:'y'},{x:66,y:26,l:'ST2',c:'y'}] },
+      s:'Di bangku cadangan ada 5 gelandang dan 4 striker. Kamu ingin memasukkan 2 gelandang dan 2 striker sekaligus. Berapa banyak cara memilih pemain pengganti tersebut?',
+      o:['16','30','60','120'], a:2,
+      h:'Hitung kombinasi gelandang C(5,2) dan kombinasi striker C(4,2), lalu kalikan hasilnya.',
+      ok:'GOL! Pergantian jenius! C(5,2) × C(4,2) = 10 × 6 = 60 cara.',
+      no:'KEBOBOLAN! Pilih tiap posisi lalu kalikan: C(5,2) × C(4,2) = 10 × 6 = 60.'
+    },
+    {
+      id:'m4_b', m:75, t:'Penyegaran Benteng & Tengah', topic:'Kombinasi + Aturan Pengisian Tempat', f:'C(4,2) × C(5,1) = 6 × 5 = 30',
+      pitch:{ mode:'SUB 2 BK + 1 GL', type:'slots', cap:'C(4,2) Bek × C(5,1) Gelandang = 30',
+        nodes:[{x:35,y:68,l:'BK1',c:'b'},{x:65,y:68,l:'BK2',c:'b'},{x:50,y:42,l:'GL1',c:'g'}] },
+      s:'Untuk memperkokoh pertahanan, di bangku cadangan tersedia 4 bek dan 5 gelandang. Kamu ingin memasukkan 2 bek dan 1 gelandang sekaligus. Berapa banyak cara memilih pemain pengganti tersebut?',
+      o:['11','20','30','60'], a:2,
+      h:'Hitung C(4,2) untuk memilih 2 bek dan C(5,1) untuk memilih 1 gelandang, lalu kalikan.',
+      ok:'GOL! Benteng pertahanan Garuda Muda tak tertembus! C(4,2) × C(5,1) = 6 × 5 = 30 cara.',
+      no:'KEBOBOLAN! Gunakan kombinasi tiap posisi lalu kalikan: C(4,2) × C(5,1) = 6 × 5 = 30.'
+    },
+    {
+      id:'m4_c', m:75, t:'Skuad Pressing Akhir Laga', topic:'Kombinasi + Aturan Pengisian Tempat', f:'C(6,3) × C(3,2) = 20 × 3 = 60',
+      pitch:{ mode:'SUB 3 GL + 2 ST', type:'slots', cap:'C(6,3) Gelandang × C(3,2) Striker = 60',
+        nodes:[{x:26,y:54,l:'GL1',c:'g'},{x:50,y:54,l:'GL2',c:'g'},{x:74,y:54,l:'GL3',c:'g'},{x:36,y:24,l:'ST1',c:'y'},{x:64,y:24,l:'ST2',c:'y'}] },
+      s:'Dari 6 gelandang dan 3 striker di bangku cadangan, kamu memasukkan 3 gelandang dan 2 striker untuk menerapkan pressing tinggi di akhir laga. Berapa banyak cara memilih kelima pemain pengganti tersebut?',
+      o:['23','40','60','120'], a:2,
+      h:'Hitung C(6,3) untuk gelandang dan C(3,2) untuk striker, lalu kalikan keduanya.',
+      ok:'GOL! Pressing tinggi membuat lawan panik! C(6,3) × C(3,2) = 20 × 3 = 60 cara.',
+      no:'KEBOBOLAN! Kalikan kombinasi tiap posisi: C(6,3) × C(3,2) = 20 × 3 = 60.'
+    },
+    {
+      id:'m4_d', m:75, t:'Paket Rotasi Kiper & Bek', topic:'Kombinasi + Aturan Pengisian Tempat', f:'C(3,1) × C(5,3) = 3 × 10 = 30',
+      pitch:{ mode:'SUB 1 KP + 3 BK', type:'slots', cap:'C(3,1) Kiper × C(5,3) Bek = 30',
+        nodes:[{x:50,y:84,l:'KP1',c:'r'},{x:26,y:62,l:'BK1',c:'b'},{x:50,y:62,l:'BK2',c:'b'},{x:74,y:62,l:'BK3',c:'b'}] },
+      s:'Tersedia 3 kiper dan 5 bek segar di bangku cadangan. Kamu memasukkan 1 kiper dan 3 bek untuk menyegarkan lini pertahanan. Berapa banyak cara memilih keempat pemain tersebut?',
+      o:['13','15','30','60'], a:2,
+      h:'Hitung C(3,1) untuk kiper dan C(5,3) untuk bek, lalu kalikan hasilnya.',
+      ok:'GOL! Koordinasi kiper dan lini belakang sangat rapat! C(3,1) × C(5,3) = 3 × 10 = 30 cara.',
+      no:'KEBOBOLAN! Gunakan kombinasi tiap posisi lalu kalikan: C(3,1) × C(5,3) = 3 × 10 = 30.'
+    }
+  ],
+
+  // MOMEN 5 — MENIT 120' (Permutasi)
+  [
+    {
+      id:'m5_a', m:120, t:'Drama Adu Penalti', topic:'Permutasi', f:'P(6,3) = 6! / (6−3)! = 6 × 5 × 4 = 120',
+      shortPhrase:'menunjuk eksekutor penalti ke-1, ke-2, dan ke-3 berurutan',
+      pitch:{ mode:'PENALTI P(6,3)', type:'perm', cap:'Urutan penendang ke-1 → ke-2 → ke-3 mengikat',
+        nodes:[{x:24,y:54,l:'KE-1',c:'y'},{x:50,y:40,l:'KE-2',c:'y'},{x:76,y:54,l:'KE-3',c:'y'}] },
+      s:'Laga berlanjut ke adu penalti! Dari 6 pemain tersisa, tunjuk 3 eksekutor pertama secara berurutan (penendang ke-1, ke-2, dan ke-3). Berapa susunan urutan yang terbentuk?',
+      o:['20','60','120','216'], a:2,
+      h:'Urutan tendangan sangat menentukan hasil. Gunakan rumus permutasi P(6,3).',
+      ok:'GOL PENENTU! Kemenangan dramatis! Karena urutan mengikat, gunakan permutasi: P(6,3) = 6 × 5 × 4 = 120.',
+      no:'GAGAL PENALTI! Urutan eksekutor memakai permutasi: P(6,3) = 6 × 5 × 4 = 120.'
+    },
+    {
+      id:'m5_b', m:120, t:'Hirarki Kapten Lapangan', topic:'Permutasi', f:'P(5,3) = 5! / (5−3)! = 5 × 4 × 3 = 60',
+      shortPhrase:'menetapkan Kapten 1, Wakil Kapten 2, dan Kapten 3',
+      pitch:{ mode:'KAPTEN P(5,3)', type:'perm', cap:'Jabatan bertingkat: Kapten 1 → Wakil 2 → Kapten 3',
+        nodes:[{x:24,y:48,l:'CPT1',c:'y'},{x:50,y:48,l:'WKL2',c:'g'},{x:76,y:48,l:'CPT3',c:'g'}] },
+      s:'Dari 5 pemain senior di lapangan, tetapkan struktur kepemimpinan secara berurutan: Kapten 1, Wakil Kapten 2, dan Kapten 3. Berapa banyak susunan jabatan yang terbentuk?',
+      o:['10','15','60','125'], a:2,
+      h:'Setiap jabatan memiliki tingkatan berbeda (urutan diperhatikan). Gunakan permutasi P(5,3).',
+      ok:'GOL PENENTU! Kepemimpinan di lapangan sangat solid! Permutasi P(5,3) = 5 × 4 × 3 = 60 susunan.',
+      no:'GAGAL PENALTI! Karena jabatan Kapten 1, Wakil 2, dan Kapten 3 berbeda tingkatannya, gunakan permutasi: P(5,3) = 60.'
+    },
+    {
+      id:'m5_c', m:120, t:'Skema Eksekutor Bola Mati', topic:'Permutasi', f:'P(7,2) = 7! / (7−2)! = 7 × 6 = 42',
+      shortPhrase:'menentukan penendang sudut kiri dan tendangan bebas utama',
+      pitch:{ mode:'SET-PIECE P(7,2)', type:'perm', cap:'Peran spesifik: Sudut Kiri → Tendangan Bebas Utama',
+        nodes:[{x:24,y:24,l:'SDT-1',c:'y'},{x:64,y:46,l:'Freekick-2',c:'g'}] },
+      s:'Dari 7 spesialis bola mati di skuad, tentukan 2 pemain dengan tugas berbeda secara berurutan: penendang sudut kiri dan eksekutor tendangan bebas utama. Berapa variasi penunjukan yang terbentuk?',
+      o:['14','21','42','49'], a:2,
+      h:'Tugas penendang sudut kiri dan tendangan bebas utama berbeda (urutan diperhatikan). Gunakan permutasi P(7,2).',
+      ok:'GOL PENENTU! Bola mati berbuah gol indah! Permutasi P(7,2) = 7 × 6 = 42 variasi.',
+      no:'GAGAL PENALTI! Penunjukan tugas spesifik memakai permutasi: P(7,2) = 7 × 6 = 42.'
+    },
+    {
+      id:'m5_d', m:120, t:'Podium Pemain Terbaik Laga', topic:'Permutasi', f:'P(4,3) = 4! / (4−3)! = 4 × 3 × 2 = 24',
+      shortPhrase:'memilih Pemain Terbaik 1, 2, dan 3 pada podium penghargaan',
+      pitch:{ mode:'PODIUM P(4,3)', type:'perm', cap:'Peringkat podium: Terbaik 1 → Terbaik 2 → Terbaik 3',
+        nodes:[{x:24,y:54,l:'NO.2',c:'g'},{x:50,y:34,l:'NO.1',c:'y'},{x:76,y:58,l:'NO.3',c:'b'}] },
+      s:'Dari 4 kandidat pemain paling bersinar di laga penentuan ini, pilih 3 pemain untuk menempati peringkat Pemain Terbaik 1, Pemain Terbaik 2, dan Pemain Terbaik 3. Berapa banyak susunan podium yang mungkin?',
+      o:['4','12','24','64'], a:2,
+      h:'Peringkat juara 1, 2, dan 3 membedakan urutan. Gunakan permutasi P(4,3).',
+      ok:'GOL PENENTU! Penghargaan layak bagi pahlawan Garuda Muda! Permutasi P(4,3) = 4 × 3 × 2 = 24 susunan.',
+      no:'GAGAL PENALTI! Peringkat podium memakai permutasi: P(4,3) = 4 × 3 × 2 = 24.'
+    }
+  ]
+];
+
+const C = [
+  {
+    n:'Aturan Pengisian Tempat',
+    c:'Mengalikan seluruh pilihan pemain pada setiap posisi berbeda.',
+    f:'n₁ × n₂ × … × nₖ',
+    diag:['Slot 1 (n₁)', '×', 'Slot 2 (n₂)', '×', 'Slot k (nₖ)'],
+    e:'Tersedia 2 kiper dan 3 bek. Variasi duet kiper-bek: 2 × 3 = 6 cara.',
+    d:'Setiap slot punya pilihan sendiri dan semua slot diisi sekaligus (kata kunci: “dan”). Tiap kiper dapat berpasangan dengan 3 bek, sehingga totalnya 2 × 3.'
+  },
+  {
+    n:'Faktorial',
+    c:'Perkalian mundur bilangan bulat positif hingga 1 untuk menyusun semua unsur.',
+    f:'n! = n × (n−1) × … × 1',
+    diag:['Pos 1: n', '→', 'Pos 2: n−1', '→', '…', '→', 'Pos n: 1'],
+    e:'Mengacak posisi 4 pemain ke 4 slot: 4! = 4 × 3 × 2 × 1 = 24 cara.',
+    d:'Slot pertama punya 4 pilihan, slot kedua 3, slot ketiga 2, slot terakhir 1. Ini aturan pengisian tempat yang pilihannya terus berkurang. Catatan: 0! = 1.'
+  },
+  {
+    n:'Kombinasi',
+    c:'Memilih r pemain dari n pemain tanpa memperhatikan urutan.',
+    f:'C(n,r) = n! / [r!(n−r)!]',
+    diag:['{Pemain A, Pemain B}', '=', '{Pemain B, Pemain A} (Urutan Bebas)'],
+    e:'Memilih 2 gelandang inti dari 4 pemain tanpa membedakan kiri dan kanan: C(4,2) = 24 / (2 × 2) = 6 cara.',
+    d:'Kuncinya: urutan tidak penting. Memilih {A, B} sama saja dengan {B, A}. Kata kunci: memilih, membentuk tim, komite, tanpa membedakan posisi.'
+  },
+  {
+    n:'Permutasi',
+    c:'Menyusun r pemain dari n pemain dengan memperhatikan urutan.',
+    f:'P(n,r) = n! / (n−r)!',
+    diag:['Ke-1: A → Ke-2: B', '≠', 'Ke-1: B → Ke-2: A (Urutan Mengikat)'],
+    e:'Urutan penendang penalti ke-1, ke-2, ke-3 dari 5 pemain: P(5,3) = 5!/2! = 60 cara.',
+    d:'Kuncinya: urutan penting. A lalu B berbeda dengan B lalu A. Hubungan penting: P(n,r) = r! × C(n,r).'
+  }
+];
+
+const $ = id => document.getElementById(id);
+const STORE_KEY = 'gm_tactics_seen_v3';
+let mode = 'random';
+let Q = [];
+let ci = 0, seen = new Set(), qi = 0, sel = null, locked = false, res = [], G = 0, R = 0, p1 = null, p2 = null;
+let sbxMode = 'slot', sbxN = 5, sbxR = 3, sbxS1 = 2, sbxS2 = 4, sbxS3 = 3;
+
+// ============================================================================
+// 3. LOCALSTORAGE HISTORY & MODE MANAGEMENT
+// ============================================================================
+function getSeenQ() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+
+function saveSeenQ(ids) {
+  try {
+    const prev = getSeenQ();
+    const merged = [...new Set([...prev, ...ids])];
+    localStorage.setItem(STORE_KEY, JSON.stringify(merged));
+  } catch (e) {}
+}
+
+function clearSeenQ(ev) {
+  if (ev) ev.stopPropagation();
+  try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+  sfx('click');
+  updatePoolInfo();
+}
+
+function updatePoolInfo() {
+  const count = getSeenQ().length;
+  const pct = Math.min(100, Math.round((count / 20) * 100));
+  const bar = $('pool-bar-fill');
+  if (bar) bar.style.width = pct + '%';
+  const el = $('poolinfo');
+  if (!el) return;
+  el.innerHTML = `<span><b>${count} / 20</b> Skenario Dikuasai</span>` +
+    (count > 0 ? `<button type="button" class="rstlink" onclick="clearSeenQ(event)">Reset Riwayat</button>` : '');
+}
+
+function setMode(m) {
+  mode = m;
+  sfx('click');
+  $('m-rand').classList.toggle('on', m === 'random');
+  $('m-clas').classList.toggle('on', m === 'classic');
+}
+
+function buildMatchQuestions() {
+  if (mode === 'classic') return BANK.map(group => group[0]);
+  let seenIds = getSeenQ();
+  return BANK.map(group => {
+    let candidates = group.filter(item => !seenIds.includes(item.id));
+    if (candidates.length === 0) {
+      const groupIds = group.map(g => g.id);
+      seenIds = seenIds.filter(id => !groupIds.includes(id));
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(seenIds)); } catch (e) {}
+      candidates = group;
+    }
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  });
+}
+
+// ============================================================================
+// 4. SCREEN NAVIGATION & CONTRACT SIGNATURE
+// ============================================================================
+function go(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  $('s' + n).classList.add('on');
+  window.scrollTo(0, 0);
+
+  for (let i = 1; i <= 5; i++) {
+    const st = $('st-' + i);
+    st.classList.remove('cur', 'done');
+    if (i < n) st.classList.add('done');
+    else if (i === n) st.classList.add('cur');
+  }
+
+  if (n === 0) updatePoolInfo();
+  if (n === 2) {
+    showCard();
+    renderSandbox();
+  }
+}
+
+function toggleAgree() {
+  sfx('click');
+  $('sign-btn').disabled = !$('agree-cb').checked;
+}
+
+function signContract() {
+  if (!$('agree-cb').checked) return;
+  sfx('click');
+  const stamp = $('contract-stamp');
+  const btn = $('sign-btn');
+  stamp.classList.add('show');
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.disabled = false;
+    go(2);
+  }, 520);
+}
+
+// ============================================================================
+// 5. SCREEN 2 — TACTICAL BRIEFING + INTERACTIVE FORMULA SANDBOX
+// ============================================================================
+function fact(num) {
+  let r = 1;
+  for (let i = 2; i <= num; i++) r *= i;
+  return r;
+}
+
+function setSbxMode(m) {
+  sfx('click');
+  sbxMode = m;
+  document.querySelectorAll('#sbx-tabs .sbx-tab').forEach(b => {
+    b.classList.toggle('on', b.dataset.mode === m);
+  });
+  renderSandbox();
+}
+
+function onSbxInput(key, val) {
+  const v = parseInt(val, 10);
+  if (key === 'n') {
+    sbxN = v;
+    if (sbxR > sbxN) sbxR = sbxN;
+  } else if (key === 'r') {
+    sbxR = v;
+  } else if (key === 's1') sbxS1 = v;
+  else if (key === 's2') sbxS2 = v;
+  else if (key === 's3') sbxS3 = v;
+  renderSandbox();
+}
+
+function renderSandbox() {
+  const ctrl = $('sbx-controls');
+  const out = $('sbx-out');
+  if (!ctrl || !out) return;
+
+  if (sbxMode === 'slot') {
+    ctrl.innerHTML = `
+      <div class="slider-box">
+        <div class="slider-top"><span>Slot 1 (Kiper/Bek)</span><strong>${sbxS1}</strong></div>
+        <input type="range" min="1" max="6" value="${sbxS1}" oninput="onSbxInput('s1',this.value)">
+      </div>
+      <div class="slider-box">
+        <div class="slider-top"><span>Slot 2 (Gelandang)</span><strong>${sbxS2}</strong></div>
+        <input type="range" min="1" max="6" value="${sbxS2}" oninput="onSbxInput('s2',this.value)">
+      </div>
+      <div class="slider-box">
+        <div class="slider-top"><span>Slot 3 (Striker)</span><strong>${sbxS3}</strong></div>
+        <input type="range" min="1" max="6" value="${sbxS3}" oninput="onSbxInput('s3',this.value)">
+      </div>
+    `;
+    const total = sbxS1 * sbxS2 * sbxS3;
+    out.innerHTML = `Aturan Pengisian Tempat: ${sbxS1} × ${sbxS2} × ${sbxS3} = <strong>${total} variasi formasi</strong>`;
+  } else if (sbxMode === 'fact') {
+    ctrl.innerHTML = `
+      <div class="slider-box">
+        <div class="slider-top"><span>Jumlah Pemain (n)</span><strong>${sbxN}</strong></div>
+        <input type="range" min="2" max="10" value="${sbxN}" oninput="onSbxInput('n',this.value)">
+      </div>
+    `;
+    const terms = Array.from({ length: sbxN }, (_, i) => sbxN - i).join(' × ');
+    out.innerHTML = `${sbxN}! = ${terms} = <strong>${fact(sbxN).toLocaleString('id-ID')} susunan</strong>`;
+  } else if (sbxMode === 'comb') {
+    ctrl.innerHTML = `
+      <div class="slider-box">
+        <div class="slider-top"><span>Total Kandidat (n)</span><strong>${sbxN}</strong></div>
+        <input type="range" min="2" max="10" value="${sbxN}" oninput="onSbxInput('n',this.value)">
+      </div>
+      <div class="slider-box">
+        <div class="slider-top"><span>Pemain Dipilih (r)</span><strong>${sbxR}</strong></div>
+        <input type="range" min="1" max="${sbxN}" value="${sbxR}" oninput="onSbxInput('r',this.value)">
+      </div>
+    `;
+    const cVal = fact(sbxN) / (fact(sbxR) * fact(sbxN - sbxR));
+    out.innerHTML = `C(${sbxN},${sbxR}) = ${sbxN}! / [${sbxR}!(${sbxN}−${sbxR})!] = <strong>${cVal.toLocaleString('id-ID')} kelompok</strong> (urutan bebas)`;
+  } else {
+    ctrl.innerHTML = `
+      <div class="slider-box">
+        <div class="slider-top"><span>Total Kandidat (n)</span><strong>${sbxN}</strong></div>
+        <input type="range" min="2" max="10" value="${sbxN}" oninput="onSbxInput('n',this.value)">
+      </div>
+      <div class="slider-box">
+        <div class="slider-top"><span>Urutan Posisi (r)</span><strong>${sbxR}</strong></div>
+        <input type="range" min="1" max="${sbxN}" value="${sbxR}" oninput="onSbxInput('r',this.value)">
+      </div>
+    `;
+    const pVal = fact(sbxN) / fact(sbxN - sbxR);
+    out.innerHTML = `P(${sbxN},${sbxR}) = ${sbxN}! / (${sbxN}−${sbxR})! = <strong>${pVal.toLocaleString('id-ID')} susunan</strong> (urutan diperhatikan)`;
+  }
+}
+
+function showCard() {
+  const c = C[ci];
+  seen.add(ci);
+
+  $('ctabs').innerHTML = C.map((item, i) => `
+    <button type="button" class="ctab ${i === ci ? 'cur' : seen.has(i) ? 'seen' : ''}" onclick="jumpCard(${i})">
+      <span>0${i + 1}. ${item.n.split(' ')[0]}</span>
+      <span>${seen.has(i) ? '✓' : '•'}</span>
+    </button>
+  `).join('');
+
+  $('card-dots').innerHTML = C.map((_, i) => `
+    <span class="dot ${i === ci ? 'cur' : seen.has(i) ? 'seen' : ''}"></span>
+  `).join('');
+
+  const diagHtml = c.diag.map(d =>
+    (d === '×' || d === '→' || d === '=' || d === '≠')
+      ? `<span class="d-arrow">${d}</span>`
+      : `<span class="d-node hi">${d}</span>`
+  ).join('');
+
+  const el = $('card');
+  el.classList.remove('open');
+  el.style.animation = 'none';
+  void el.offsetWidth;
+  el.style.animation = '';
+
+  el.innerHTML = `
+    <div class="row">
+      <span class="tag">Kartu Taktik 0${ci + 1} / 04</span>
+      <span style="font-family:var(--mono);font-size:.72rem;color:var(--g)">STATUS: DIPELAJARI ✓</span>
+    </div>
+    <h3 style="font-size:1.4rem;margin-top:4px">${c.n}</h3>
+    <p style="color:var(--tx);margin:8px 0">${c.c}</p>
+    <div class="formula-banner">${c.f}</div>
+    <div class="diagram-strip">${diagHtml}</div>
+    <p style="margin:8px 0"><strong>Contoh Lapangan:</strong> ${c.e}</p>
+
+    <button type="button" class="det-toggle" onclick="toggleCardDetail()">
+      <span>📖 BUKA / TUTUP PENJELASAN LENGKAP &amp; KATA KUNCI</span>
+      <span id="det-arrow">▼</span>
+    </button>
+    <div class="det-body">
+      <div style="background:#0a110d;border:1px solid var(--line);border-radius:10px;padding:12px">
+        <strong style="color:var(--g)">Analisis Asisten Pelatih:</strong> ${c.d}
+      </div>
+    </div>
+  `;
+
+  $('prog').textContent = `Kartu dipelajari: ${seen.size} / 4`;
+  $('pbar').style.width = (seen.size * 25) + '%';
+  $('prev').disabled = ci === 0;
+  $('next').disabled = ci === 3;
+  const all = seen.size === 4;
+  $('kick').disabled = !all;
+  $('kh').textContent = all
+    ? 'Semua materi taktik siap! Tekan tombol Kick-Off untuk memulai laga.'
+    : 'Buka keempat kartu taktik untuk mengaktifkan tombol kick-off.';
+}
+
+function toggleCardDetail() {
+  sfx('click');
+  const el = $('card');
+  el.classList.toggle('open');
+  const arr = $('det-arrow');
+  if (arr) arr.textContent = el.classList.contains('open') ? '▲' : '▼';
+}
+
+function jumpCard(idx) {
+  sfx('click');
+  ci = idx;
+  const modeMap = ['slot', 'fact', 'comb', 'perm'];
+  setSbxMode(modeMap[idx] || 'slot');
+  showCard();
+}
+
+function nav(d) {
+  sfx('click');
+  ci = Math.max(0, Math.min(3, ci + d));
+  const modeMap = ['slot', 'fact', 'comb', 'perm'];
+  setSbxMode(modeMap[ci] || 'slot');
+  showCard();
+}
+
+// ============================================================================
+// 6. SCREEN 3 — DYNAMIC SVG TACTICAL PITCH & MATCHDAY ENGINE
+// ============================================================================
+function renderPitchSvg(pitchData, goalHit = false) {
+  const palette = {
+    g: { fill: '#123e24', stroke: '#2ee66b', text: '#2ee66b' },
+    y: { fill: '#3b300d', stroke: '#ffd24a', text: '#ffd24a' },
+    b: { fill: '#0e2d3d', stroke: '#38bdf8', text: '#38bdf8' },
+    r: { fill: '#3d1418', stroke: '#ff5a5f', text: '#ff5a5f' },
+    m: { fill: '#161f1a', stroke: '#4b6356', text: '#8da397' }
+  };
+
+  let connectors = '';
+  const nodes = pitchData.nodes || [];
+
+  if (pitchData.type === 'slots' || pitchData.type === 'perm') {
+    for (let i = 0; i < nodes.length - 1; i++) {
+      const a = nodes[i], b = nodes[i + 1];
+      const strokeCol = pitchData.type === 'perm' ? '#ffd24a' : '#2ee66b';
+      connectors += `<line x1="${a.x * 3}" y1="${a.y * 2.2}" x2="${b.x * 3}" y2="${b.y * 2.2}" stroke="${strokeCol}" stroke-width="2" stroke-dasharray="5 4" opacity="0.85"/>`;
+    }
+  }
+
+  const playersSvg = nodes.map(n => {
+    const col = palette[n.c] || palette.g;
+    const cx = n.x * 3;
+    const cy = n.y * 2.2;
+    return `
+      <g>
+        <circle cx="${cx}" cy="${cy}" r="18" fill="${col.fill}" stroke="${col.stroke}" stroke-width="2.2"/>
+        <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="${col.text}" font-family="monospace" font-weight="800" font-size="9.5">${n.l}</text>
+      </g>
+    `;
+  }).join('');
+
+  const ballAnim = goalHit
+    ? `<circle cx="150" cy="110" r="7" fill="#ffd24a" stroke="#070b09" stroke-width="1.5">
+         <animate attributeName="cy" from="120" to="14" dur="0.65s" fill="freeze"/>
+         <animate attributeName="r" values="7;10;7" dur="0.65s" fill="freeze"/>
+       </circle>`
+    : '';
+
+  $('pitch-mode-lbl').textContent = pitchData.mode;
+  $('pitch-cap').textContent = pitchData.cap;
+  $('pitch-box').innerHTML = `
+    <svg viewBox="0 0 300 220" aria-label="Papan Taktik Lapangan">
+      <rect width="300" height="220" fill="#0d2c1b"/>
+      <rect x="0" y="0" width="300" height="36" fill="#123823"/>
+      <rect x="0" y="72" width="300" height="36" fill="#123823"/>
+      <rect x="0" y="144" width="300" height="36" fill="#123823"/>
+      <!-- Pitch Lines -->
+      <rect x="12" y="10" width="276" height="200" rx="4" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+      <line x1="12" y1="110" x2="288" y2="110" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+      <circle cx="150" cy="110" r="28" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+      <!-- Top & Bottom Penalty Boxes + Goal -->
+      <rect x="85" y="10" width="130" height="38" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+      <rect x="122" y="4" width="56" height="6" fill="rgba(46,230,107,0.35)" stroke="#2ee66b" stroke-width="1.5"/>
+      <rect x="85" y="172" width="130" height="38" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+      ${connectors}
+      ${playersSvg}
+      ${ballAnim}
+    </svg>
+  `;
+}
+
+function startMatch() {
+  Q = buildMatchQuestions();
+  qi = 0; G = 0; R = 0; res = [];
+  updSc();
+  $('mbar').style.width = '0%';
+  sfx('whistle');
+  go(3);
+  loadQ();
+}
+
+function updSc() {
+  $('sc-g').textContent = G;
+  $('sc-r').textContent = R;
+}
+
+function loadQ() {
+  const q = Q[qi];
+  sel = null;
+  locked = false;
+
+  $('mn').textContent = q.m;
+  $('mo').textContent = `Momen ${qi + 1} dari 5`;
+  $('qt-sub').textContent = `MOMEN ${qi + 1} — MENIT ${q.m}’`;
+  $('qt').textContent = q.t.toUpperCase();
+  $('qtopic').textContent = q.topic;
+  $('qs').textContent = q.s;
+
+  $('opts').innerHTML = q.o.map((o, i) => `
+    <button type="button" class="opt" data-k="${i}" onclick="pick(${i})">
+      <b>${'ABCD'[i]}</b>
+      <span>${o}</span>
+    </button>
+  `).join('');
+
+  $('hx').className = 'hbox';
+  $('hb').disabled = false;
+  $('lk').disabled = true;
+  $('fb').className = 'fb';
+  $('nx').style.display = 'none';
+  $('swb').style.display = mode === 'random' ? 'inline-flex' : 'none';
+  $('swb').disabled = false;
+
+  renderPitchSvg(q.pitch, false);
+}
+
+function swapScenario() {
+  if (locked || mode !== 'random') return;
+  sfx('click');
+  const group = BANK[qi];
+  const currentId = Q[qi].id;
+  const others = group.filter(item => item.id !== currentId);
+  if (others.length > 0) {
+    Q[qi] = others[Math.floor(Math.random() * others.length)];
+    loadQ();
+  }
+}
+
+function pick(k) {
+  if (locked) return;
+  sfx('click');
+  sel = k;
+  document.querySelectorAll('#opts .opt').forEach(b => b.classList.toggle('sel', +b.dataset.k === k));
+  $('lk').disabled = false;
+}
+
+function hint() {
+  sfx('click');
+  const h = $('hx');
+  h.textContent = '💡 Petunjuk Asisten: ' + Q[qi].h;
+  h.classList.add('show');
+}
+
+function lock() {
+  if (locked || sel === null) return;
+  locked = true;
+  const q = Q[qi];
+  const ok = sel === q.a;
+  res.push(ok);
+  if (mode === 'random') saveSeenQ([q.id]);
+
+  document.querySelectorAll('#opts .opt').forEach(b => {
+    b.disabled = true;
+    const k = +b.dataset.k;
+    b.classList.remove('sel');
+    if (k === q.a) b.classList.add('ok');
+    else if (k === sel) b.classList.add('bad');
+  });
+
+  if (ok) {
+    G++;
+    sfx('goal');
+    renderPitchSvg(q.pitch, true);
+  } else {
+    R++;
+    sfx('bad');
+  }
+
+  updSc();
+  $('mbar').style.width = ((qi + 1) * 20) + '%';
+  $('lk').disabled = true;
+  $('hb').disabled = true;
+  $('swb').style.display = 'none';
+
+  const fb = $('fb');
+  fb.className = 'fb show ' + (ok ? 'ok' : 'bad');
+  fb.innerHTML = `
+    <div>${ok ? q.ok : q.no}</div>
+    <div class="fb-formula">Rumus &amp; Perhitungan (${q.topic}): ${q.f}</div>
+  `;
+
+  flash(ok);
+
+  const nx = $('nx');
+  nx.style.display = 'inline-flex';
+  nx.textContent = qi < 4 ? `LANJUT KE MENIT ${Q[qi + 1].m}’ →` : 'PELUIT AKHIR → KONFERENSI PERS';
+}
+
+function flash(ok) {
+  const o = $('ov');
+  const card = $('ov-card');
+  const title = $('ov-title');
+  const sub = $('ov-sub');
+
+  o.className = 'ov';
+  void o.offsetWidth;
+  card.style.color = ok ? 'var(--g)' : 'var(--r)';
+  title.textContent = ok ? '⚽ GOL!' : 'KEBOBOLAN!';
+  sub.textContent = ok ? 'GARUDA MUDA FC MENCETAK GOL (+1)' : 'RIVAL UNITED MEMANFAATKAN CELAH (+1)';
+  o.className = 'ov show';
+  setTimeout(() => o.className = 'ov', 1450);
+}
+
+function nextQ() {
+  if (!locked) return;
+  sfx('click');
+  if (qi < 4) {
+    qi++;
+    loadQ();
+  } else {
+    initPress();
+    go(4);
+  }
+}
+
+// Keyboard Shortcuts on Matchday (A-D or 1-4 to pick, Enter to lock/continue)
+document.addEventListener('keydown', e => {
+  if (!$('s3').classList.contains('on')) return;
+  if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  const key = e.key.toUpperCase();
+  if (['A', 'B', 'C', 'D'].includes(key) && !locked) {
+    pick('ABCD'.indexOf(key));
+  } else if (['1', '2', '3', '4'].includes(key) && !locked) {
+    pick('1234'.indexOf(key));
+  } else if (e.key === 'Enter') {
+    if (!locked && sel !== null) lock();
+    else if (locked) nextQ();
+  }
+});
+
+// ============================================================================
+// 7. SCREEN 4 — POST-MATCH PRESS CONFERENCE
+// ============================================================================
+function initPress() {
+  p1 = null; p2 = null;
+  $('p3').value = '';
+  $('rp').disabled = true;
+  $('f1').className = 'fb';
+  $('f2').className = 'fb ok';
+  $('press-sc').textContent = `GARUDA MUDA FC ${G} — ${R} RIVAL UNITED`;
+
+  const q3 = Q[2];
+  const q5 = Q[4];
+
+  $('p1q').textContent = `“Apa perbedaan utama saat Coach menyusun skenario ‘${q3.t}’ (Momen 3) dibanding ‘${q5.t}’ (Momen 5)?”`;
+
+  const choices = [
+    `A. ‘${q3.t}’ memakai Kombinasi (urutan bebas), sedangkan ‘${q5.t}’ memakai Permutasi (urutan diperhatikan).`,
+    `B. ‘${q3.t}’ memakai Permutasi, sedangkan ‘${q5.t}’ memakai Kombinasi.`
+  ];
+  $('p1').innerHTML = choices.map((t, i) => `
+    <button type="button" class="opt" style="font-family:var(--sans);font-weight:600;font-size:.94rem" onclick="ans1(${i})">
+      <b>${'AB'[i]}</b>
+      <span>${t.slice(3)}</span>
+    </button>
+  `).join('');
+
+  $('p2').innerHTML = C.map((c, i) => `
+    <button type="button" class="opt" style="font-family:var(--sans);font-weight:700;font-size:.92rem" onclick="ans2(${i})">
+      <b>0${i + 1}</b>
+      <span>${c.n}</span>
+    </button>
+  `).join('');
+}
+
+function ans1(i) {
+  if (p1 !== null) return;
+  sfx('click');
+  p1 = i;
+  const q3 = Q[2];
+  const q5 = Q[4];
+  const f3Short = q3.f.split('=')[0].trim();
+  const f5Short = q5.f.split('=')[0].trim();
+
+  const b = $('p1').children;
+  b[0].classList.add('ok');
+  if (i !== 0) b[i].classList.add('bad');
+  [...b].forEach(x => x.disabled = true);
+
+  const f = $('f1');
+  f.className = 'fb show ' + (i === 0 ? 'ok' : 'bad');
+  f.textContent = (i === 0 ? 'Tepat sekali, Coach! ' : 'Catatan Analis: ') +
+    `Pada ‘${q3.t}’, pemilihan dilakukan tanpa urutan sehingga memakai Kombinasi (${f3Short}). Sedangkan pada ‘${q5.t}’, urutan mengikat sehingga memakai Permutasi (${f5Short}).`;
+  chk();
+}
+
+function ans2(i) {
+  if (p2 !== null) return;
+  sfx('click');
+  p2 = i;
+  [...$('p2').children].forEach((x, k) => {
+    x.disabled = true;
+    if (k === i) x.classList.add('sel');
+  });
+  const tips = [
+    'Tip Taktik: hitung pilihan per posisi secara terpisah, lalu kalikan semuanya.',
+    'Tip Taktik: faktorial adalah perkalian mundur berurutan sampai 1 (ingat 0! = 1).',
+    'Tip Taktik: tanyakan “apakah urutan posisi penting?” Jika tidak, gunakan Kombinasi.',
+    'Tip Taktik: jika urutan atau jabatan berbeda menghasilkan susunan berbeda, gunakan Permutasi.'
+  ];
+  const f = $('f2');
+  f.className = 'fb show ok';
+  f.textContent = 'Dicatat untuk evaluasi staf pelatih. ' + tips[i];
+  chk();
+}
+
+function fillIdea(txt) {
+  sfx('click');
+  $('p3').value = txt;
+}
+
+function chk() {
+  $('rp').disabled = !(p1 !== null && p2 !== null);
+}
+
+// ============================================================================
+// 8. SCREEN 5 — MANAGER REPORT WITH SVG CIRCULAR GAUGE
+// ============================================================================
+function report() {
+  sfx('click');
+  const r = res.filter(Boolean).length;
+  const w = 5 - r;
+  const acc = Math.round((r / 5) * 100);
+  const g = $('gr');
+
+  let cls = 'c', badge = 'HASIL: TERDEGRADASI', title = 'UNDER PRESSURE',
+      desc = 'Tim gagal bertahan di liga. Baca ulang Tactical Briefing dan ulangi pertandingan.',
+      ringCol = '#ff5a5f';
+
+  if (r >= 4) {
+    cls = 'a';
+    badge = 'HASIL: LOLOS DARI DEGRADASI';
+    title = 'WORLD-CLASS TACTICIAN';
+    desc = 'Luar biasa! Tim lolos dari degradasi dan Anda menguasai materi kaidah pencacahan dengan sangat baik.';
+    ringCol = '#2ee66b';
+  } else if (r === 3) {
+    cls = 'b';
+    badge = 'HASIL: TARGET TERCAPAI';
+    title = 'PROMISING MANAGER';
+    desc = 'Target tercapai! Tinjau kembali pembahasan kartu taktik yang masih keliru.';
+    ringCol = '#ffd24a';
+  }
+
+  const radius = 56;
+  const circ = 2 * Math.PI * radius;
+  const offset = circ - (acc / 100) * circ;
+
+  g.className = `report-hero ${cls}`;
+  g.innerHTML = `
+    <div class="gauge-wrap">
+      <svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true">
+        <circle cx="75" cy="75" r="${radius}" fill="none" stroke="#18241e" stroke-width="12"/>
+        <circle cx="75" cy="75" r="${radius}" fill="none" stroke="${ringCol}" stroke-width="12"
+          stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"
+          transform="rotate(-90 75 75)" style="transition:stroke-dashoffset .8s ease"/>
+      </svg>
+      <div class="gauge-val">
+        <b style="color:${ringCol}">${acc}%</b>
+        <small>AKURASI</small>
+      </div>
+    </div>
+    <div>
+      <div class="tag" style="color:${ringCol}">${badge}</div>
+      <h2 style="font-size:clamp(1.5rem,4.5vw,2.25rem);color:${ringCol};margin:4px 0 8px">${title}</h2>
+      <p style="margin:0;color:var(--tx)">${desc}</p>
+    </div>
+  `;
+
+  $('st').innerHTML = [
+    ['Jawaban Benar', `${r} / 5`],
+    ['Jawaban Salah', `${w} / 5`],
+    ['Skor Akhir', `${G} — ${R}`],
+    ['Akurasi', `${acc}%`]
+  ].map(x => `<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+
+  $('rv').innerHTML = Q.map((q, idx) => {
+    const passed = res[idx];
+    return `
+      <div class="rev-item ${passed ? '' : 'miss'}">
+        <div class="row">
+          <strong>${passed ? '✓' : '✕'} Menit ${q.m}’ — ${q.t} (${q.topic})</strong>
+          <span style="font-family:var(--mono);font-size:.74rem;color:${passed ? 'var(--g)' : 'var(--r)'}">
+            ${passed ? 'GOL (+1)' : 'PERLU DITINJAU'}
+          </span>
+        </div>
+        <div class="formula-banner" style="margin:6px 0;padding:7px 10px;font-size:.86rem">${q.f}</div>
+        <div style="font-size:.86rem;color:var(--mut)">${q.ok.replace(/^[^!]*!\s*/, '')}</div>
+      </div>
+    `;
+  }).join('');
+
+  const rf = $('rf');
+  rf.textContent = '';
+  rf.append('Kartu paling menantang: ' + C[p2].n + '. ');
+  const t = $('p3').value.trim();
+  rf.append(t ? 'Contoh nyata dari Anda: “' + t + '”' : 'Contoh situasi nyata: belum diisi.');
+
+  go(5);
+}
+
+function reset() {
+  sfx('click');
+  qi = 0; sel = null; locked = false; res = []; G = 0; R = 0; p1 = null; p2 = null; ci = 0; seen = new Set();
+  $('mbar').style.width = '0%';
+  $('sc-g').textContent = '0';
+  $('sc-r').textContent = '0';
+  $('ov').className = 'ov';
+  $('agree-cb').checked = false;
+  $('sign-btn').disabled = true;
+  $('contract-stamp').classList.remove('show');
+  go(0);
+}
+
+updatePoolInfo();
+</script>
+</body>
+</html>
